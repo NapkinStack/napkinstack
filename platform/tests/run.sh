@@ -696,6 +696,13 @@ fi
 grep_text "$OUT" -qF 'truthy value should be one of' \
   || { echo "FAIL: yamllint does not report the truthy rule."; echo "$OUT"; exit 1; }
 
+echo "-> YAML: a module's verbs declared between its commented ones pass (D483)"
+sed -e 's/^#  check: .*/  check: "true"/' -e 's/^#  test: .*/  test: "true"/' \
+  src/napkinstack/templates/module/MANIFEST.yaml > "$HK/truthy/rule.yaml"
+if ! OUT=$(cd "$HK/truthy" && pre-commit run yamllint --files rule.yaml 2>&1); then
+  echo "FAIL: a manifest filled in as M7 asks is refused."; echo "$OUT"; exit 1
+fi
+
 echo "-> GitHub: an invalid dependabot.yml, issue form and issue configuration MUST fail"
 repo_with_hooks schemas
 mkdir -p "$HK/schemas/.github/ISSUE_TEMPLATE"

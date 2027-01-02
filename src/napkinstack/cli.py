@@ -493,6 +493,9 @@ def main(argv: list[str] | None = None) -> int:
     if late := provenance.behind(_named_root(argv)):
         print(late, file=sys.stderr, flush=True)
     parser = build_parser()
+    if not argv:  # what a person types first: the commands, not a refusal that names none
+        parser.print_help()
+        return 2
     args = parser.parse_args(argv)
     if getattr(args, "base", "") is None:  # D358 (#696): a repository with no remote measures against its own main
         from napkinstack import base_ref
