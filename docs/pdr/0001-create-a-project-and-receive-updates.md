@@ -224,8 +224,8 @@ update. Settled in v0.3.1: a v0.2.0 project updated to v0.3.1, both published, o
 update pull request that passes `pr-check` with no label and no sheet.
 
 **Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
-this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
-refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+this criterion as a whole: the checks above cover rehearsals and updates, not a first real project.
+The decision stays as it is used, on the decider's word: neither confirmed nor refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
 
 ---
 

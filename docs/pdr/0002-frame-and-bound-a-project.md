@@ -320,8 +320,8 @@ the cycle's rules when the bounds block legitimate work; supersede if the pilot 
 cycles do not bound the work.
 
 **Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
-this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
-refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+this criterion as a whole: M9, below, measured the framing's time, not the pilot's first cycle.
+The decision stays as it is used, on the decider's word: neither confirmed nor refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
 
 ---
 

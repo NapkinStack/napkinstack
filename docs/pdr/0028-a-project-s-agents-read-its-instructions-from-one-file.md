@@ -137,8 +137,9 @@ hand. In their place, each vendor's own documentation, read again on 2027-01-02,
 (`nstack feedback`). So a tool nobody here ran is *compatible by its documentation*, never *tested*. That reading:
 - one source, its nested files and both adapters, Gemini CLI's and Aider's, still stand;
 - OpenCode reads `AGENTS.md` natively and is missing from the table above;
-- the table says too much for some: Cline reads the root file only, Junie documents no nested file, and
-  Copilot's page does not list Visual Studio, Xcode, Eclipse, nor the chat of the JetBrains editors;
+- the table says too much for some: Cline and Junie document no nested file; Copilot's page lists
+  `AGENTS.md` for no feature of Visual Studio, and in Xcode, Eclipse and the JetBrains editors for
+  the cloud agent only, not the chat;
 - Windsurf is now Devin Desktop.
 
 ## Removal condition
