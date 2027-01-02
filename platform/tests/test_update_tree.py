@@ -224,15 +224,16 @@ def test_an_update_interrupted_leaves_the_project_as_it_was(old, monkeypatch, ca
     assert branches(old) == [] and git(old, "branch", "--show-current").strip() == "main"
 
 
-def test_an_interrupted_update_git_cannot_undo_is_never_said_undone(old, monkeypatch, capsys):
+@pytest.mark.parametrize("where, lock", [("_carry", "index.lock"), ("_refresh_skills", "packed-refs.lock")])
+def test_an_interrupted_update_git_cannot_undo_is_never_said_undone(old, monkeypatch, capsys, where, lock):
     """A git stopped halfway leaves its lock: what is announced is read from the tree, not assumed."""
     def stop(*_):
         (old / "AGENTS.md").write_text("half an update\n", encoding="utf-8")
-        (old / ".git/index.lock").touch()
+        (old / ".git" / lock).touch()
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(project, "_carry", stop)
+    monkeypatch.setattr(project, where, stop)
     with pytest.raises(KeyboardInterrupt):
         project.update(old, "HEAD")
     said = capsys.readouterr().out
-    assert "could not put the project back" in said and "index.lock" in said and "as before the run" not in said, said
+    assert "could not put the project back" in said and ".lock" in said and "as before the run" not in said, said

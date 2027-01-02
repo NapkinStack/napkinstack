@@ -431,6 +431,7 @@ def _identity(root: Path) -> tuple[str, str]:
     """Who the record will name, as git would sign a commit made here — and its address."""
     ident = _git(root, "var", "GIT_COMMITTER_IDENT", check=False).stdout.strip()
     who = ident.rsplit(" ", 2)[0] if ident.count(" ") >= 2 else ident
+    who = who.encode("utf-8", "replace").decode("utf-8")  # a name not in UTF-8: the note is written in it
     found = re.search(r"<([^>]*)>", who)
     return who, (found[1] if found else "").lower()
 

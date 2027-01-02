@@ -100,8 +100,8 @@ def doubled(found: list[Path]) -> dict[str, list[Path]]:
     named: dict[str, list[Path]] = {}
     for manifest in found:
         named.setdefault(manifest.parent.name, []).append(manifest.parent)
-    # One folder reached by two paths, a symbolic link, is one module.
-    return {name: folders for name, folders in named.items() if len({folder.resolve() for folder in folders}) > 1}
+    # A symbolic link counts: `boundaries` reads paths as written, and would miss those by the other name.
+    return {name: folders for name, folders in named.items() if len(folders) > 1}
 
 
 def find_orphans(root: Path) -> list[Path]:
@@ -656,7 +656,7 @@ def run(root: Path) -> int:
         check_manifest(manifest, today, root)
     for name, folders in doubled(manifests).items():
         fail(name, "M1", f"several modules have this folder name: {', '.join(str(one.relative_to(root)) for one in folders)}. "
-                         "Only one of them would be checked.\n      Action: rename the folder of all but one.")
+                         "Only one of them would be checked.\n      Action: rename the folder of all but one, or remove the link that doubles it.")
     assembled(manifests, root)
     declared_evidence(manifests, root)
     quarantine(manifests, root, today)

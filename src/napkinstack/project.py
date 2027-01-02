@@ -819,11 +819,12 @@ def update(root: Path, ref: str, session: str | None = None) -> int:
             _git(root, *(["switch", "--quiet", start] if start else ["switch", "--quiet", "--detach", base]))
             _git(root, "branch", "--quiet", "-D", branch)
             if (_git(root, "rev-parse", "HEAD").stdout.strip() == base and not _git(root, "status", "--porcelain").stdout
-                    and _git(root, "branch", "--show-current").stdout.strip() == start):
+                    and _git(root, "branch", "--show-current").stdout.strip() == start
+                    and _git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode):
                 print(f"STOPPED [update] Interrupted: the project is back at {base[:12]}, as before the run.")
             else:  # a git stopped halfway leaves its lock, and every git after it refuses
                 print("STOPPED [update] Interrupted, and git could not put the project back: part of the update is "
-                      "still there.\n      Action: if no other git runs here, remove .git/index.lock when it exists; "
+                      "still there.\n      Action: if no other git runs here, remove the .lock files git names; "
                       f"then {_way_back(root, start, base)}; then git branch -D {branch}")
         else:
             print(f"STOPPED [update] Interrupted, the update already committed on {branch}.")

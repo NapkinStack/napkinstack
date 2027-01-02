@@ -90,12 +90,21 @@ def test_attest_reads_a_tracked_file_name_that_is_not_utf_8(tmp_path):
     assert attest._masked(tmp_path) == []
 
 
-def test_one_module_reached_by_a_link_is_not_two(tmp_path):
+def test_a_module_doubled_by_a_link_is_refused(tmp_path):
+    """D484: `boundaries` kept the link's path, and passed an import written with the other."""
     for name in ("modules/web", "apps"):
         (tmp_path / name).mkdir(parents=True)
     (tmp_path / "modules/web/MANIFEST.yaml").write_text("module: {name: web}\n", encoding="utf-8")
     (tmp_path / "apps/web").symlink_to("../modules/web")
-    assert manifests.doubled(manifests.find_manifests(tmp_path)) == {}
+    assert list(manifests.doubled(manifests.find_manifests(tmp_path))) == ["web"]
+
+
+def test_attest_names_who_signs_when_the_name_is_not_utf_8(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_COMMITTER_NAME", os.fsdecode(b"Ren\xe9"))
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "r@example.org")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    who, address = attest._identity(tmp_path)
+    assert who.encode("utf-8") == b"Ren? <r@example.org>" and address == "r@example.org"
 
 
 def test_a_fault_of_the_engine_s_keeps_its_traceback(tmp_path, monkeypatch):

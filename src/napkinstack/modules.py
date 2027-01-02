@@ -386,7 +386,7 @@ def run_verb(root: Path, verb: str, name: str | None, arguments: list[str] | Non
     twice = {one: folders for one, folders in doubled(find_manifests(root)).items() if one in targets}
     for one, folders in twice.items():
         print(f"FAIL [{verb}] several modules are named '{one}': {', '.join(str(each.relative_to(root)) for each in folders)}. "
-              "Only one of them would run.\n      Action: rename the folder of all but one.")
+              "Only one of them would run.\n      Action: rename the folder of all but one, or remove the link that doubles it.")
     if twice:
         return 1
     for target in targets:
