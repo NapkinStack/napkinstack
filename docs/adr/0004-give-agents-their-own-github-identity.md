@@ -200,6 +200,10 @@ approval.
 What we do if it is not: correct when the friction comes from the local tooling; supersede
 with option 2 if no established tool reliably serves App tokens to a local agent.
 
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion: the pilot it names was set aside on 2026-10-15. The decision stays as it is used, on the
+decider's word: neither confirmed nor refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+
 ---
 
 ## Consequences

@@ -3,7 +3,9 @@
 - **Status**: Proposed (2026-11-25, D292), from the maintainer's request that NapkinStack be set up
   for efficient collaboration, both within one organisation and on an open project. Its first
   measurement is done (*User problem*). Two facts are measured before it is accepted
-  (*Decision*, 5), and nothing is built before that
+  (*Decision*, 5), and nothing is built before that. **Kept as an idea, 2027-01-02 (D481)**, on the
+  decider's word: the choice is each team's, NapkinStack only offers the setting, and it is built when a team asks
+  for it. Until then a team sets it on its forge itself; the path from outside is delivered (D293)
 - **Date**: 2026-11-25
 - **Decision makers**: NapkinStack maintainers (`@NapkinStack/maintainers`)
 - **Modules affected**: the decider's settings, `nstack settings` and `nstack doctor`, the
@@ -125,7 +127,7 @@ verified* until the forge offers the setting.
 
 ## Success criterion
 
-We will consider this was the right call if, before **2026-12-31**:
+We will consider this was the right call if, within two months of the setting being built:
 - on the test project answering `open`, an outside contributor delivers its cycle's deliverable
   with pr-check green after at most one verification round;
 - on the same project answering `members`, the forge refuses a pull request from an account
@@ -138,7 +140,7 @@ If the criterion is not met: the setting is removed, and the guide's path from #
 
 ## Removal condition
 
-Removed if no project answers `open` by **2027-06-30**, or if the forges converge on a contribution
+Once built, removed if no project answers `open` within six months, or if the forges converge on a contribution
 policy that a repository declares in a file of its own, which NapkinStack would then generate
 instead.
 

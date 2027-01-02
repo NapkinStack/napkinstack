@@ -129,6 +129,10 @@ If that is not the case: a count above five means another job is paid for nothin
 measured next; a failure that `Module checks` did not report means the script lost a verdict,
 and this decision is superseded by the matrix it replaced.
 
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
+refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+
 ---
 
 ## Consequences
