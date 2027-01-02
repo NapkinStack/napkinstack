@@ -36,7 +36,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import urllib.request
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -341,6 +340,9 @@ def _why(stderr: str) -> str:
     return (fatal or lines or ["no reason given"])[0 if fatal else -1]
 
 
+REMOTE_WAIT = 60  # seconds, as the holds are read
+
+
 def read_remote(root: Path) -> tuple[str | None, str | None]:
     """Brings the remote's notes in, merged line by line with ours. Returns the remote's name, and
     why its notes were not read — None when they were, or when it holds none."""
@@ -348,10 +350,15 @@ def read_remote(root: Path) -> tuple[str | None, str | None]:
     if remote is None:
         return None, "no remote"
     url = _git(root, "remote", "get-url", remote, check=False).stdout.strip()
-    env = dict(os.environ, **fetch_env(url, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")))
+    # A remote asking for a password is unreachable, not a wait; one that says nothing is given a minute.
+    env = {**os.environ, **fetch_env(url, os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")),
+           "GIT_TERMINAL_PROMPT": "0"}
 
     def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, env=env)
+        try:
+            return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, env=env, timeout=REMOTE_WAIT)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(args, 1, "", f"no answer in {REMOTE_WAIT} seconds")
 
     listed = git("ls-remote", remote, f"refs/notes/{NOTES}")
     if listed.returncode != 0:
@@ -382,21 +389,17 @@ def _show(root: Path, commit: str, passed: int, total: int, voided: str | None =
     forge = hold._forge(root, _remote(root) or "origin")
     if forge is None:
         return hold.unshown(root)
-    api, repo, token = forge
     # #761: waiting for the verifier is pending, never failure — what remains is a person's act, not a fault
     state = ("success" if passed == total and voided is None else
              "pending" if waiting and voided is None else "failure")
-    body = json.dumps({"state": state, "context": CONTEXT,
-                       "description": f"voided: {voided}"[:140] if voided is not None
-                       else f"awaiting the verifier's signature; attested: {passed} of {total}" if state == "pending"
-                       else f"attested: {passed} of {total}"}).encode()
-    request = urllib.request.Request(f"{api}/repos/{repo}/statuses/{commit}", data=body, method="POST",
-                                     headers={"Accept": "application/vnd.github+json",
-                                              "Authorization": f"Bearer {token}"})
+    body = {"state": state, "context": CONTEXT,
+            "description": f"voided: {voided}"[:140] if voided is not None
+            else f"awaiting the verifier's signature; attested: {passed} of {total}" if state == "pending"
+            else f"attested: {passed} of {total}"}
     try:
-        with urllib.request.urlopen(request, timeout=10):
-            return f"shown on GitHub as '{CONTEXT}'"
-    except (OSError, ValueError) as error:
+        hold._call(forge, "POST", f"/statuses/{commit}", body)  # which never repeats a malformed token
+        return f"shown on GitHub as '{CONTEXT}'"
+    except hold.Refused as error:
         return (f"not shown on GitHub ({error}) — a ruleset requiring '{CONTEXT}' waits for it: a token that "
                 "may write commit statuses — an older agent App gets Commit statuses: write in its "
                 "settings, accepted on its installation — then nstack attest again")

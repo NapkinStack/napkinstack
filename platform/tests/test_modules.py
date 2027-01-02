@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from napkinstack import modules
+from napkinstack.fitness import manifests
 from test_compat import change, git, project
 
 
@@ -113,3 +116,37 @@ def test_a_user_facing_module_s_next_steps_name_the_ux_playbook_and_no_other_s_d
     assert ".nstack/playbooks/ux.md" in said[True] and "ux.md" not in said[False], said
     assert (Path(__file__).parents[2] / "skeleton/.nstack/playbooks/ux.md").is_file()
     assert said[False].index("nstack bootstrap web") < said[False].index("nstack check web") < said[False].index("nstack fitness"), said
+
+
+def declared(root: Path, folder: str, commands: str) -> None:
+    (root / folder).mkdir(parents=True)
+    (root / folder / "MANIFEST.yaml").write_text(f"module: {{name: web}}\ncommands: {commands}\n", encoding="utf-8")
+    (root / folder / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("command", ['["true", "false"]', "true", "{a: b}"])
+def test_a_command_that_is_not_text_never_passes(tmp_path, capsys, command):
+    """D484: of a list, the shell ran the first item alone, and attest recorded the check as passed."""
+    declared(tmp_path, "modules/web", f"{{check: {command}, test: 'true'}}")
+    assert modules.run_verb(tmp_path, "check", "web") == 1
+    assert "FAIL [check] module 'web': commands.check is not text" in capsys.readouterr().out
+    assert manifests.run(tmp_path) == 1
+    assert "[M7] web — modules/web/MANIFEST.yaml:2\n      commands.check is not text" in capsys.readouterr().out
+
+
+def test_two_modules_of_one_folder_name_are_refused_not_half_checked(tmp_path, capsys):
+    """D484: keyed by folder name, modules/web was never run beside apps/web, and `nstack check` passed."""
+    declared(tmp_path, "modules/web", "{check: 'false', test: 'true'}")
+    declared(tmp_path, "apps/web", "{check: 'true', test: 'true'}")
+    assert modules.run_verb(tmp_path, "check", None) == 1
+    assert "several modules are named 'web': modules/web, apps/web" in capsys.readouterr().out
+    manifests.run(tmp_path)
+    assert "[M1] web\n      several modules have this folder name" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text", ["- a\n", "commands: [a]\n"])
+def test_a_manifest_that_is_no_mapping_is_refused_in_words(tmp_path, capsys, text):
+    declared(tmp_path, "modules/web", "{}")
+    (tmp_path / "modules/web/MANIFEST.yaml").write_text(text, encoding="utf-8")
+    assert modules.run_verb(tmp_path, "check", "web") == 1
+    assert "no mapping of verbs" in capsys.readouterr().out

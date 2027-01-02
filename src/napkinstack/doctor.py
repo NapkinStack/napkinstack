@@ -92,6 +92,7 @@ import yaml
 
 from napkinstack import __version__, provenance
 from napkinstack.fitness import plan
+from napkinstack.fitness.manifests import MODULE_BASES, find_manifests
 from napkinstack.project import ANSWERS, official
 
 OK, GAP, UNKNOWN, NOT_APPLICABLE = "OK", "FAIL", "NOT VERIFIED", "NOT APPLICABLE"
@@ -125,7 +126,6 @@ RULESET = "Settings → Rules → Rulesets, main branch"
 SECURITY = "Settings → Advanced Security"
 ACTIONS = "Settings → Actions → General"
 MERGES = "Settings → General → Pull Requests"
-CODEOWNERS = Path(".github") / "CODEOWNERS"
 # Off GitHub, what a forge should refuse, in its own words; read by no version yet (ADR-0010 §5).
 PROTECTIONS = (
     "A pull request required: no direct push to the main branch",
@@ -250,7 +250,7 @@ class GitHub:
                     self.cache[path] = (response.status, json.load(response))
             except urllib.error.HTTPError as error:
                 self.cache[path] = (error.code, None)
-            except (OSError, ValueError):
+            except (OSError, ValueError, http.client.HTTPException):
                 self.cache[path] = (0, None)
         status, data = self.cache[path]
         if status == 200:
@@ -651,7 +651,8 @@ def _agent_tools(root: Path, answers: dict) -> tuple[str, str]:
             if tool.adapter and name not in names and (root / tool.adapter).exists():
                 said.append(f"{tool.adapter} is there, and {name} is not declared: if the team uses {name}, nstack "
                             "config agents adds it; if it was written for a tool that left, it can go.")
-    modules = sorted(path for path in (root / "modules").glob("*/") if path.is_dir())
+    modules = sorted({path for base in MODULE_BASES for path in (root / base).glob("*/") if path.is_dir()}
+                     | {manifest.parent for manifest in find_manifests(root)})
     for folder in [root, *modules]:
         for name in CLAUDE_FILES:
             path = folder / name

@@ -206,3 +206,19 @@ def test_an_update_to_a_version_the_registry_does_not_list_says_the_ci_will_fail
     assert (note in out) is said, out
     if said:
         assert "napkinstack/0.16.0/" in out and "Action:" in out, out
+
+
+@pytest.mark.parametrize("where", ["_keep_contracts", "_refresh_skills"])
+def test_an_update_interrupted_leaves_the_project_as_it_was(old, monkeypatch, capsys, where):
+    """D484: Ctrl-C after the merge left its changes uncommitted, and nothing said so."""
+    head = git(old, "rev-parse", "HEAD")
+
+    def stop(*_):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(project, where, stop)
+    with pytest.raises(KeyboardInterrupt):
+        project.update(old, "HEAD")
+    assert "STOPPED [update]" in capsys.readouterr().out
+    assert git(old, "status", "--porcelain") == "" and git(old, "rev-parse", "HEAD") == head
+    assert branches(old) == ["main"] and git(old, "branch", "--show-current").strip() == "main"

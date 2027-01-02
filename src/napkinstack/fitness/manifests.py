@@ -94,6 +94,15 @@ def find_manifests(root: Path) -> list[Path]:
     return found
 
 
+def doubled(found: list[Path]) -> dict[str, list[Path]]:
+    """The folder names two modules share: a verb, a release and the boundaries know a module by it,
+    and would read one of them alone."""
+    named: dict[str, list[Path]] = {}
+    for manifest in found:
+        named.setdefault(manifest.parent.name, []).append(manifest.parent)
+    return {name: folders for name, folders in named.items() if len(folders) > 1}
+
+
 def find_orphans(root: Path) -> list[Path]:
     """Module folders without a MANIFEST.yaml (M1)."""
     return [child for base in MODULE_BASES if (root / base).is_dir()
@@ -156,7 +165,7 @@ def module_content(folder: Path) -> list[str]:
     would commit — tracked, or untracked and not ignored — or every file outside a repository."""
     try:
         listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "."],
-                                cwd=folder, capture_output=True, text=True)
+                                cwd=folder, capture_output=True, text=True, errors="surrogateescape")
     except OSError:  # no git on the path: read the folder as outside a repository
         listed = subprocess.CompletedProcess([], 1)
     if listed.returncode == 0:
@@ -170,7 +179,7 @@ def changed_files(root: Path, base: str, head: str = "HEAD") -> list[str]:
     """The files a change touches since its fork from `base`: both sides of a move, since git
     reports a rename under its new name only, and every name as written, never quoted (D38)."""
     listed = subprocess.run(["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...{head}"],
-                            cwd=root, capture_output=True, text=True).stdout
+                            cwd=root, capture_output=True, text=True, errors="surrogateescape").stdout
     return [path for path in listed.split("\0") if path]
 
 
@@ -310,6 +319,12 @@ def check_manifest(path: Path, today: datetime.date, root: Path | None = None) -
             fail(rel, "M7", f"standard verb missing: commands.{verb}, and the module holds more "
                             f"than its description ({content[0]}).\n      Action: declare its stack's "
                             "command in the manifest (.nstack/handbook/09-platform.md §2).", at("commands"))
+
+    for verb, command in commands.items():
+        if command is not None and not isinstance(command, str):
+            fail(rel, "M7", f"commands.{verb} is not text, but {type(command).__name__}: it would not run as written.\n"
+                            f"      Action: write one command, quoted — {verb}: \"first && second\" for several.",
+                 at("commands", str(verb)))
 
     # M8 - what the criticality requires, read from the matrix of 05-workflow.md §7 and
     # never from a threshold copied here (D67). Each refusal names the value that produced it and
@@ -498,11 +513,6 @@ def quarantined(root: Path, manifests: list[Path] | None = None) -> list[dict]:
     return found
 
 
-def past_due(root: Path, today: datetime.date) -> list[dict]:
-    """The quarantine entries whose `until` is behind today: never silent (PDR-0029 §3.3)."""
-    return [entry for entry in quarantined(root) if entry["until"] is not None and entry["until"] < today]
-
-
 def quarantine(manifests: list[Path], root: Path, today: datetime.date) -> None:
     """M14: a quarantined test names itself, its issue, its owner and a date within 30 days of the
     commit that sets it; past that date it is said, with its owner, on every run (PDR-0029 §3.3)."""
@@ -643,6 +653,9 @@ def run(root: Path) -> int:
 
     for manifest in manifests:
         check_manifest(manifest, today, root)
+    for name, folders in doubled(manifests).items():
+        fail(name, "M1", f"several modules have this folder name: {', '.join(str(one.relative_to(root)) for one in folders)}. "
+                         "Only one of them would be checked.\n      Action: rename the folder of all but one.")
     assembled(manifests, root)
     declared_evidence(manifests, root)
     quarantine(manifests, root, today)

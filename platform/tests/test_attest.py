@@ -162,9 +162,12 @@ def test_waiting_is_shown_pending_on_github(monkeypatch):
         def __exit__(self, *exc):
             return False
 
+        def read(self):
+            return b"{}"
+
     monkeypatch.setattr(hold, "_forge", lambda root, remote: ("https://api.github.com", "o/r", "t"))
     monkeypatch.setattr(attest, "_remote", lambda root: "origin")
-    monkeypatch.setattr(attest.urllib.request, "urlopen",
+    monkeypatch.setattr(hold.urllib.request, "urlopen",
                         lambda request, timeout: sent.update(json.loads(request.data)) or Answer())
     attest._show(Path("."), "abc", 4, 5, waiting=True)
     assert sent["state"] == "pending" and sent["description"].startswith("awaiting the verifier's signature"), sent
@@ -2021,3 +2024,29 @@ def test_a_record_waiting_for_the_verifier_is_no_a2_fault(tmp_path, monkeypatch,
     assert "[A2]" in out, "a fault beside the wait is said"
     if not required:
         assert f"(failed: {other})" in out, out
+
+
+def test_a_malformed_token_is_never_printed(monkeypatch):
+    """D484: Python's error on a header repeats it, and the record's line printed it, token included."""
+    from napkinstack import hold
+
+    monkeypatch.setattr(hold, "_forge", lambda root, remote: ("https://api.github.com", "o/r", "ghp_secret\r"))
+    monkeypatch.setattr(attest, "_remote", lambda root: "origin")
+    said = attest._show(Path("."), "abc", 5, 5)
+    assert "not shown on GitHub" in said and "ghp_secret" not in said, said
+
+
+def test_a_remote_that_never_answers_is_given_a_minute(tmp_path, monkeypatch):
+    """D484: attest waited for it without end."""
+    project(tmp_path)
+    git(tmp_path, "remote", "add", "origin", "https://example.invalid/o/r.git")
+    real = subprocess.run
+
+    def slow(command, **options):
+        if command[1] == "ls-remote":
+            assert options["env"]["GIT_TERMINAL_PROMPT"] == "0"
+            raise subprocess.TimeoutExpired(command, options["timeout"])
+        return real(command, **options)
+
+    monkeypatch.setattr(attest.subprocess, "run", slow)
+    assert attest.read_remote(tmp_path) == ("origin", "origin did not answer: no answer in 60 seconds")

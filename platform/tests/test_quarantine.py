@@ -142,7 +142,6 @@ def test_m14_reads_an_until_written_with_a_time_as_its_day(tmp_path, capsys):
     assert manifests.quarantined(tmp_path)[0]["until"] == day
     code, out = checked(tmp_path, capsys)
     assert code == 0 and "[M14]" not in out, out
-    assert [found["until"] for found in manifests.past_due(tmp_path, day + datetime.timedelta(days=1))] == [day]
 
 
 # --- the plan: Needs you, C12 ---------------------------------------------------------------

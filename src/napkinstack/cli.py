@@ -5,8 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
+
+import yaml
 
 from napkinstack import adopt, agent, assurance, attest, board, hold, purpose
 from napkinstack import (compat, discovery, doctor, landed, modules, provenance, settings,
@@ -486,8 +489,56 @@ def _run(a) -> int:
 GIT_LOCATION = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
 
 
+def _explained(error: Exception, root: Path) -> str | None:
+    """What a person can act on in an error no command answered: git absent or refusing, a file of the
+    project's that cannot be read. None for any other, which keeps its traceback: a fault of the engine's."""
+    if isinstance(error, FileNotFoundError):
+        return "git is not installed, or not on the PATH.\n      Action: install it, then run again." \
+            if error.filename == "git" else None
+    if isinstance(error, subprocess.CalledProcessError):
+        command = error.cmd if isinstance(error.cmd, list) else []
+        if command[:1] != ["git"]:
+            return None
+        said = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else error.stderr or ""
+        return (f"git {command[1]} refused:\n      " + "\n      ".join(said.strip().splitlines() or ["no reason given"])
+                + "\n      Action: do what git says, then run again.")
+    from napkinstack.project import ANSWERS
+
+    for path in [root / ANSWERS, *manifests.find_manifests(root)]:
+        try:
+            yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, yaml.YAMLError) as unread:
+            return (f"{path.relative_to(root).as_posix()} cannot be read: {' '.join(str(unread).split())}.\n"
+                    "      Action: fix it — a conflict's markers are settled, the file is YAML in UTF-8 —, then run again.")
+        except OSError:
+            continue
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
+    """Runs a command; what stops it from outside is said in words, never as a traceback."""
     argv = sys.argv[1:] if argv is None else argv
+    if hasattr(sys.stdout, "reconfigure"):  # a file name that is not UTF-8 is shown escaped
+        sys.stdout.reconfigure(errors="backslashreplace")
+    try:
+        try:
+            return _run(argv)
+        finally:  # a reader gone is said here, not by Python as it exits
+            sys.stdout.flush()
+    except KeyboardInterrupt:
+        print("\nSTOPPED: interrupted.", file=sys.stderr)
+        return 130
+    except BrokenPipeError:  # the reader left, as `nstack plan | head` does
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
+    except (FileNotFoundError, subprocess.CalledProcessError, UnicodeDecodeError, yaml.YAMLError) as error:
+        if (said := _explained(error, _named_root(argv))) is None:
+            raise
+        print(f"FAIL [{argv[0] if argv else 'nstack'}] {said}")
+        return 1
+
+
+def _run(argv: list[str]) -> int:
     for name in GIT_LOCATION:
         os.environ.pop(name, None)
     if late := provenance.behind(_named_root(argv)):

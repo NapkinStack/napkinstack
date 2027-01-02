@@ -28,13 +28,13 @@ Run by `nstack manifests`, and `nstack fitness` with the others.
 
 | Code | Refuses | Why |
 |---|---|---|
-| `M1` | A module without its manifest | `02-modules.md` §5 |
+| `M1` | A module without its manifest, or two modules whose folders have one name, in `modules/` and `apps/` say: one alone would be checked | `02-modules.md` §5 |
 | `M2` | A required field missing, or the responsibility still holding its template's words (a `<placeholder>` outside code in backticks, an opening TODO) | `02-modules.md` §5 |
 | `M3` | An unknown lifecycle or criticality value | `02-modules.md` §6 |
 | `M4` | *(warning)* A responsibility that takes two sentences, or joins two capabilities | `02-modules.md` §3 |
 | `M5` | A deprecated module with no removal date, or past it | `02-modules.md` §6 |
 | `M6` | A deprecated contract with no removal date, or past it | `03-contracts.md` §4 |
-| `M7` | A module holding code and declaring no `check` and `test` | `09-platform.md` §2 |
+| `M7` | A module holding code and declaring no `check` and `test`, or a command that is not text: of a YAML list, the first item alone would run | `09-platform.md` §2 |
 | `M8` | A module of criticality high or critical without a runbook | `05-workflow.md` §7 |
 | `M9` | A module missing `AGENTS.md`, `README.md`, or `tests/` unless it is a prototype | `02-modules.md` §4 |
 | `M10` | A module that does not say whether a user sees it | `05-workflow.md` §7 |
@@ -192,7 +192,7 @@ Run by `nstack doctor`.
 | `L8` | Off GitHub, `checks: forge`: no CI is shipped there, so nothing would run the checks | `INSTALL.md` |
 | `L9` | A `forge` answer the project's files were not written for — changed by hand; `nstack update --forge` changes it. A remote on another known forge is said, never a gap | `INSTALL.md` |
 | `L10` | On GitHub, a line of the code owners file naming an owner GitHub does not know — an organisation by its bare name, a deleted user, a team without access — read from GitHub's own validation of the default branch's file. Unread, it is said, never counted | `07-governance.md` §7 |
-| `L11` | An agent tool's way in that does not lead to `AGENTS.md`: the adapter of a declared tool that needs one — `.gemini/settings.json` for `gemini-cli`, `.aider.conf.yml` for `aider` — missing or not naming it; a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` at the root or in a module that neither imports the `AGENTS.md` of its folder — the line `@AGENTS.md`, or `@../AGENTS.md` from `.claude/`, the path being read from the file's own folder — nor is a link to it, whatever the `agents` answer. An `agents` answer written as no comma-separated list — `null`, a YAML list — is a gap, the engine reading it as no tool declared. An unknown tool, or an adapter left for a tool no longer declared, is said, never a gap | `04-ai-context.md` §3 |
+| `L11` | An agent tool's way in that does not lead to `AGENTS.md`: the adapter of a declared tool that needs one — `.gemini/settings.json` for `gemini-cli`, `.aider.conf.yml` for `aider` — missing or not naming it; a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` at the root or in a module, wherever it stands, that neither imports the `AGENTS.md` of its folder — the line `@AGENTS.md`, or `@../AGENTS.md` from `.claude/`, the path being read from the file's own folder — nor is a link to it, whatever the `agents` answer. An `agents` answer written as no comma-separated list — `null`, a YAML list — is a gap, the engine reading it as no tool declared. An unknown tool, or an adapter left for a tool no longer declared, is said, never a gap | `04-ai-context.md` §3 |
 | `L12` | Never a gap: a report to nstack's maintainers still waiting to be sent is said, with the command that sends it after the person reads and confirms it | `INSTALL.md` |
 
 ## G — the forge's settings

@@ -139,6 +139,7 @@ def test_l11_a_declared_tool_without_its_adapter_is_a_gap(tmp_path):
     ("CLAUDE.local.md", "@AGENTS.md", "@../AGENTS.md"),
     (".claude/CLAUDE.md", "@../AGENTS.md", "@AGENTS.md"),
     ("modules/billing/CLAUDE.md", "@AGENTS.md", "@../../AGENTS.md"),
+    ("apps/billing/CLAUDE.md", "@AGENTS.md", "@../../AGENTS.md"),  # D484: read in modules/ alone
     ("modules/billing/.claude/CLAUDE.md", "@../AGENTS.md", "@AGENTS.md"),
 ])
 def test_l11_a_claude_file_imports_the_agents_md_of_its_folder_by_a_path_read_from_the_file(
