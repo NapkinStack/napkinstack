@@ -154,6 +154,9 @@ The kernel does not change: §4 already sends the agent to the module's `AGENTS.
 What we do if it is not: correct the adapter or the check that failed; if the answer itself is
 the cause, supersede this record.
 
+**Changed 2027-01-02 (D481), on the decider's word.** This record follows PDR-0028's changed criterion:
+no session is run, the vendors' documentation and users' reports (`nstack feedback`) take its place.
+
 ---
 
 ## Consequences
