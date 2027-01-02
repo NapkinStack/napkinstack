@@ -53,7 +53,7 @@ def test_a_git_refusal_nobody_answered_is_said_with_git_s_words(tmp_path, monkey
     def refuse(argv):
         raise subprocess.CalledProcessError(128, ["git", "commit-tree", "x"], stderr="Please tell me who you are.\n")
 
-    monkeypatch.setattr(cli, "_run", refuse)
+    monkeypatch.setattr(cli, "_dispatch", refuse)
     assert cli.main(["claim", "D1", "--root", str(tmp_path)]) == 1
     assert "FAIL [claim] git commit-tree refused:\n      Please tell me who you are." in capsys.readouterr().out
 
@@ -62,7 +62,7 @@ def test_an_interruption_and_a_reader_gone_print_no_traceback(monkeypatch, capsy
     def stop(argv):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "_run", stop)
+    monkeypatch.setattr(cli, "_dispatch", stop)
     assert cli.main(["plan"]) == 130 and "STOPPED" in capsys.readouterr().err
     reader, writer = os.pipe()
     os.close(reader)
@@ -75,7 +75,7 @@ def test_a_fault_of_the_engine_s_keeps_its_traceback(tmp_path, monkeypatch):
     def fault(argv):
         raise FileNotFoundError(2, "No such file", "something.txt")
 
-    monkeypatch.setattr(cli, "_run", fault)
+    monkeypatch.setattr(cli, "_dispatch", fault)
     with pytest.raises(FileNotFoundError):
         cli.main(["plan", "--root", str(tmp_path)])
 

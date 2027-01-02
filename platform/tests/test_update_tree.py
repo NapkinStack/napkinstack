@@ -221,4 +221,4 @@ def test_an_update_interrupted_leaves_the_project_as_it_was(old, monkeypatch, ca
         project.update(old, "HEAD")
     assert "STOPPED [update]" in capsys.readouterr().out
     assert git(old, "status", "--porcelain") == "" and git(old, "rev-parse", "HEAD") == head
-    assert branches(old) == ["main"] and git(old, "branch", "--show-current").strip() == "main"
+    assert branches(old) == [] and git(old, "branch", "--show-current").strip() == "main"

@@ -522,7 +522,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="backslashreplace")
     try:
         try:
-            return _run(argv)
+            return _dispatch(argv)
         finally:  # a reader gone is said here, not by Python as it exits
             sys.stdout.flush()
     except KeyboardInterrupt:
@@ -538,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
-def _run(argv: list[str]) -> int:
+def _dispatch(argv: list[str]) -> int:
     for name in GIT_LOCATION:
         os.environ.pop(name, None)
     if late := provenance.behind(_named_root(argv)):
