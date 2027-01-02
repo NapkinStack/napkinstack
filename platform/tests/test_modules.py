@@ -88,6 +88,7 @@ def test_a_module_holds_no_register_of_its_own(tmp_path, capsys):
 
     from napkinstack import cli
 
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "billing", "acme/billing", "standard", "--root", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     folder = tmp_path / "modules" / "billing"

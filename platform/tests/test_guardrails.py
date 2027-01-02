@@ -139,6 +139,7 @@ def test_a_module_holding_only_its_description_declares_no_verb(tmp_path, capsys
 def test_a_generated_module_is_green_until_it_holds_code(tmp_path, capsys):
     """D51 against D33: the template's responsibility is refused from the module's first
     file of code, never before — a generator's output is green (Rails, Nx)."""
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "billing", "acme/billing", "standard", "--root", str(tmp_path)]) == 0
     capsys.readouterr()
     assert manifests.run(tmp_path) == 0, capsys.readouterr().out
@@ -153,6 +154,7 @@ def test_new_module_between_two_cycles_names_the_cycle(tmp_path, capsys):
     from test_plan import framed
 
     framed(tmp_path, cycles={})
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "face", "acme/web", "standard", "--root", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "No accepted cycle: delivery work needs one (K1)" in output, output
@@ -183,6 +185,7 @@ def test_the_criticality_argument_answers_which_one_do_i_pick(tmp_path, capsys):
 def test_new_module_prints_what_the_value_costs_before_it_is_lived(tmp_path, capsys):
     """The consequence is shown where the choice is made, and so is the neighbour's: a reader who
     cannot see what the value below would change cannot judge the declaration (P6)."""
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "reader", "acme/web", "high", "--root", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "test sheet" in output, output
@@ -195,6 +198,7 @@ def test_new_module_says_what_its_pull_requests_will_need(tmp_path, capsys):
     """D33: green as created; the sheet and the cycle named from facts nstack holds."""
     from test_plan import framed
 
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "face", "acme/web", "standard", "--user-facing", "--root", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "carries a test sheet (user-facing)" in output and "The project is unframed" in output, output
@@ -203,6 +207,7 @@ def test_new_module_says_what_its_pull_requests_will_need(tmp_path, capsys):
         assert cli.main([verb, "face", "--root", str(tmp_path)]) == 0
         assert f"face: holds only its description, nothing to {verb} yet." in capsys.readouterr().out
     framed(tmp_path)
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "back", "acme/web", "high", "--root", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "carries a test sheet (criticality high)" in output and "a ready deliverable of 01-first.md" in output, output
@@ -210,6 +215,7 @@ def test_new_module_says_what_its_pull_requests_will_need(tmp_path, capsys):
 
 def test_the_first_edit_of_a_new_manifest_is_valid(tmp_path, capsys):
     """D40: uncommenting check and test, as M7 asks, gives a manifest M2 can read."""
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "billing", "acme/billing", "standard", "--root", str(tmp_path)]) == 0
     manifest = tmp_path / "modules" / "billing" / "MANIFEST.yaml"
     text = manifest.read_text(encoding="utf-8").replace("#  check:", "  check: 'true'").replace("#  test:", "  test: 'true'")
@@ -239,6 +245,7 @@ def test_m8_names_the_action(tmp_path, capsys):
 
 def test_new_module_high_criticality_generates_a_runbook(tmp_path, capsys):
     """M8 requires a runbook from criticality=high on: the scaffolding must write it."""
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "demo", "acme/demo-team", "high", "--root", str(tmp_path)]) == 0
     assert (tmp_path / "modules" / "demo" / "docs" / "runbook.md").is_file(), capsys.readouterr().out
     capsys.readouterr()
@@ -247,6 +254,7 @@ def test_new_module_high_criticality_generates_a_runbook(tmp_path, capsys):
 
 def test_new_module_user_facing(tmp_path, capsys):
     """PDR-0003: a module declares whether a user sees it; the flag writes it."""
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "face", "acme/web", "standard", "--user-facing", "--root", str(tmp_path)]) == 0
     manifest = yaml.safe_load((tmp_path / "modules" / "face" / "MANIFEST.yaml").read_text(encoding="utf-8"))
     assert manifest["module"]["user_facing"] is True, capsys.readouterr().out
@@ -976,6 +984,7 @@ OWNERS = {
 @pytest.mark.parametrize(("owner", "accepted"), OWNERS.values(), ids=OWNERS.keys())
 def test_new_module_owner(tmp_path, capsys, owner, accepted):
     """A team, or a user when the project has no organisation (PDR-0001, clarification)."""
+    (tmp_path / ".copier-answers.yml").touch()
     code = cli.main(["new-module", "--root", str(tmp_path), "--", "demo", owner, "standard"])
     output = capsys.readouterr().out
     assert code == (0 if accepted else 1), output

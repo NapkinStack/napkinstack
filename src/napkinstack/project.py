@@ -469,8 +469,7 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
           "works — nstack attest — and the repository is unguarded: nothing at the forge refuses a merge "
           "(.nstack/handbook/07-governance.md).")
     print("  3. Check the workstation, read-only: nstack doctor")
-    if named != "none":  # no forge, no pull request to approve: INSTALL.md says what the team does instead
-        print(_approval_step(created))
+    print(_approval_step(created))
     return 0
 
 
@@ -485,7 +484,8 @@ def _approval_step(created: dict) -> str:
     return ("  4. Approval: a human code owner must approve every change (approval: human) — enforced by the forge "
             "only where nstack doctor does not say unguarded. For agents to approve each other's prototype and "
             "standard modules, the decider runs nstack config approval agent: it lays the answer and the code "
-            f"owners file on a branch, for a pull request a human approves {where}.")
+            "owners file on a branch, for "
+            + ("a human to approve " if created.get("forge") == "none" else "a pull request a human approves ") + f"{where}.")
 
 
 def _default_branch(root: Path) -> str | None:

@@ -241,16 +241,17 @@ def test_init_at_a_terminal_creates_a_project_whichever_forge_is_answered(tmp_pa
     assert (answers["forge"], answers["checks"]) == (forge, checks)
 
 
-def test_with_no_forge_nothing_speaks_of_a_pull_request_to_approve(tmp_path, capsys):
+def test_with_no_forge_who_approves_is_said_without_a_pull_request(tmp_path, capsys):
     """D483: init's approval step and the settings' heading named a pull request no forge would hold."""
     from napkinstack import config
 
     root = create(tmp_path, "none")
-    assert "Approval:" not in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "for a human to approve" in out and "a pull request a human approves" not in out, out
     assert config.run(root) == 0
     assert "pull request a human approves" not in capsys.readouterr().out.splitlines()[0]
     create(tmp_path, "gitlab")
-    assert "Approval:" in capsys.readouterr().out
+    assert "for a pull request a human approves" in capsys.readouterr().out
 
 
 def test_doctor_reads_the_ownership_file_where_the_forge_has_it(created):
