@@ -8,11 +8,11 @@
 
 | Rule | Where it lives | Risk if violated | Cost to automate | Trigger | Deadline |
 |---|---|---|---|---|---|
-| Mandatory ADR sections: prior art, deviation, dated criterion | The ADR index, review | Medium | Low | The first real project | Post-pilot review |
-| A contraction issue opened as soon as the expand lands | `03-contracts.md` §4, by hand | Medium | Low | The first versioned contract | Post-pilot review |
-| External dependency declared in the manifest | The security playbook, review | Medium | Medium | The first module with dependencies | Post-pilot review |
-| English is the repository's only language (ADR-0003) | `AGENTS.md`, review | Low | High — detection rests on accented letters: blind to English borrowings, false-positive on typographic punctuation and proper nouns | First outside contribution written in another language | Post-pilot review |
-| Review budget adjusted per module, by criticality | `05-workflow.md` §4 | Low | Low | A module whose budget is genuinely different | Post-pilot review |
+| Mandatory ADR sections: prior art, deviation, dated criterion | The ADR index, review | Medium | Low | The first real project | 2027-03-31 |
+| A contraction issue opened as soon as the expand lands | `03-contracts.md` §4, by hand | Medium | Low | The first versioned contract | 2027-03-31 |
+| External dependency declared in the manifest | The security playbook, review | Medium | Medium | The first module with dependencies | 2027-03-31 |
+| English is the repository's only language (ADR-0003) | `AGENTS.md`, review | Low | High — detection rests on accented letters: blind to English borrowings, false-positive on typographic punctuation and proper nouns | First outside contribution written in another language | 2027-03-31 |
+| Review budget adjusted per module, by criticality | `05-workflow.md` §4 | Low | Low | A module whose budget is genuinely different | 2027-03-31 |
 
 ## Rules already automated
 
@@ -21,5 +21,5 @@ Listed once, with the check that holds each one:
 
 ## Review
 
-Quarterly (`skeleton/.nstack/handbook/10-measurement.md` §5). For each row: **automate**, **remove the rule**, or
+Every quarter: this repository has no cycle whose closure would call it. For each row: **automate**, **remove the rule**, or
 **renew with a new deadline**.

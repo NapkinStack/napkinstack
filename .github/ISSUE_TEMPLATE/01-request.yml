@@ -1,13 +1,12 @@
 name: Request
-description: Something asked for that no cycle plans yet
+description: Something nstack does not do, and you need
 labels: ["request"]
 body:
   - type: markdown
     attributes:
       value: |
-        A request is **not work yet**. The next framing makes it a deliverable of a cycle,
-        or refuses it with a reason (skeleton/.nstack/handbook/06-decisions.md §9). Work a cycle already
-        plans is described there, once — not here.
+        A request is **not work yet**: it is studied first, then taken, reframed or declined, with the
+        reason written here. This repository is public: describe the need, never your project.
 
   - type: textarea
     id: need
@@ -27,5 +26,5 @@ body:
     id: cost-of-nothing
     attributes:
       label: What happens if nothing is done
-      description: And by when. Without it, the request cannot be weighed against the cycle's other work.
+      description: And by when. It is what the request is weighed on.
     validations: { required: true }

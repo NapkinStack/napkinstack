@@ -1,17 +1,25 @@
 name: Bug
-description: Incorrect behaviour in production or in test
+description: nstack does not do what it says
 labels: ["bug"]
 body:
-  - type: input
-    id: module
+  - type: markdown
     attributes:
-      label: Module concerned
+      value: |
+        This repository is public: describe the defect, never your project. A vulnerability goes to the
+        **Security** tab, never here.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: What `nstack --version` prints, and your system (Linux, macOS, WSL).
     validations: { required: true }
 
   - type: textarea
     id: expected
     attributes:
-      label: Expected vs observed behaviour
+      label: Expected, and observed
+      description: With the exact command and the line it printed.
     validations: { required: true }
 
   - type: textarea
@@ -20,30 +28,3 @@ body:
       label: Reproduction
       description: Minimal steps. If it is not reproducible, say so — that is information.
     validations: { required: true }
-
-  - type: input
-    id: brought
-    attributes:
-      label: Pull request that brought it
-      description: >-
-        The number of the merged pull request the defect came in with, or "unknown" —
-        what escaped is measured on it (skeleton/.nstack/handbook/10-measurement.md).
-    validations: { required: true }
-
-  - type: input
-    id: impact
-    attributes:
-      label: Impact
-      description: Who is affected, since when, and how badly.
-    validations: { required: true }
-
-  - type: checkboxes
-    id: guardrail
-    attributes:
-      label: Feedback loop (skeleton/.nstack/handbook/10-measurement.md §4)
-      description: Fixing the bug is not enough — improve the system that let it through.
-      options:
-        - label: A test reproducing the bug will be added (it must fail BEFORE the fix)
-          required: true
-        - label: I have identified why the system did not catch it
-          required: true
