@@ -131,8 +131,8 @@ Each project then pins its version and changes it through `nstack update`.
 ## The commands
 
 Each command says what it is for, when to use it, and an example: `nstack <command> --help`;
-in a project, `.nstack/handbook/commands.md` holds the same text, generated from it, for an agent
-that reads the repository without running nstack.
+[`commands.md`](skeleton/.nstack/handbook/commands.md) holds the same text, generated from it; a project
+has it in `.nstack/handbook/`, for an agent that reads the repository without running nstack.
 
 | Command | Role |
 |---|---|
