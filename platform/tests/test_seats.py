@@ -197,6 +197,7 @@ def test_the_standard_has_a_fifth_rule_a_fact_has_one_home() -> None:
 def test_a_generated_module_writes_each_fact_once(tmp_path) -> None:
     from napkinstack import cli
 
+    (tmp_path / ".copier-answers.yml").touch()
     assert cli.main(["new-module", "billing", "acme/billing", "high", "--root", str(tmp_path)]) == 0
     folder = tmp_path / "modules" / "billing"
     for page in ("README.md", "AGENTS.md"):
