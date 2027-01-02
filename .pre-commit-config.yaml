@@ -1,5 +1,5 @@
 # Repository hooks: immediate feedback before every commit.
-# Bypassable (--no-verify), therefore never a guarantee: CI runs the same
+# Bypassable (--no-verify), therefore never a guarantee: on GitHub, CI runs the same
 # configuration (the "Hooks and secrets" job). Install with: pre-commit install
 #
 # Updates: Dependabot on GitHub (.github/dependabot.yml), by hand elsewhere; off GitHub the
