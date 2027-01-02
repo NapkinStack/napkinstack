@@ -3,8 +3,9 @@ This repository's own working files say what this repository does.
 
 Its pull request template was a project's — one module, contracts, a fourteen-box definition of
 done — so its pull requests stopped using it, and the definition of done that applies here lived
-in the register instead. Its issue forms are the skeleton's, with this repository's paths: copied
-by hand, they drift the day the skeleton's change.
+in the register instead. Its request and bug forms are its own: they speak to a stranger who uses
+nstack, not to a team about its modules (D486). The others are the skeleton's, with this repository's
+paths: copied by hand, they drift the day the skeleton's change.
 """
 
 from __future__ import annotations
@@ -13,6 +14,9 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
+
+from napkinstack import feedback
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / ".github/pull_request_template.md"
@@ -35,7 +39,17 @@ def test_the_definition_of_done_lives_in_the_template_only() -> None:
         "Action: keep it in .github/pull_request_template.md only.")
 
 
-@pytest.mark.parametrize("form", sorted(path.name for path in FORMS.glob("*.yml")))
+OWN = {"01-request.yml", "02-bug.yml"}
+
+
+def test_the_forms_a_stranger_fills_ask_what_a_stranger_knows() -> None:
+    request, bug = (yaml.safe_load((FORMS / name).read_text(encoding="utf-8")) for name in sorted(OWN))
+    asked = {field["id"]: field["attributes"]["label"] for field in request["body"] if "id" in field}
+    assert asked == dict(feedback.FIELDS), "nstack feedback fills this form by its fields' ids and headings"
+    assert [field["id"] for field in bug["body"] if "id" in field] == ["version", "expected", "repro"]
+
+
+@pytest.mark.parametrize("form", sorted(path.name for path in FORMS.glob("*.yml") if path.name not in OWN))
 def test_an_issue_form_is_the_skeleton_s_with_this_repository_s_paths(form: str) -> None:
     source = SKELETON_FORMS / form
     if not source.exists():
