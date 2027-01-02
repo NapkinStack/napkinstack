@@ -9,6 +9,8 @@ vulnerability**. The report is visible only to the maintainers.
 
 Target time to first response: **7 days**.
 
+Fixes go to the latest version only: `nstack update` brings it to a project.
+
 ## The project's absolute rules
 
 | # | Rule |

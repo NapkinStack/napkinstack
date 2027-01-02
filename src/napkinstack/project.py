@@ -451,7 +451,8 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
         print(("WARNING: the skills were not generated:\n" if not skilled else "") + skills_said
               + ("\n      Action: fix what it says, then nstack skills, and commit them." if not skilled else ""))
     print("\nNext steps:")
-    print(f"  1. cd {destination} && pre-commit install")
+    print(f"  1. cd {destination} && pre-commit install — the first commit then downloads the hooks' tools, "
+          "hundreds of megabytes: let it finish")
     named = str(created.get("forge") or "github")
     if named == "github":
         print(f"  2. Create the GitHub repository {created.get('github_repo')}, push main to it, then apply "

@@ -111,7 +111,7 @@ or the first release carrying the fix — `nstack update --ref vX.Y.Z`.
   justified in the pull request (mechanical migration, detailed plan, generation).
 - **Pull request summary**: `DONE / VERIFIED / ASSUMED / NOT VERIFIED / RISKS`.
 - **Merging**: every pull request needs a maintainer's approval (ruleset `main`, ADR-0004).
-  Agents work under the `napkinstack-agent` App, never with a maintainer's credentials;
+  Agents work under a GitHub App of their own, never with a maintainer's credentials;
   they merge once the approval and the checks are there.
 - **Documentation in the same batch**: a change of command, of status or of decision
   updates every page concerned, diagrams and their legends included.

@@ -159,6 +159,16 @@ def test_the_readme_lists_exactly_the_commands():
     assert named <= commands, sorted(named - commands)
 
 
+def test_the_pypi_page_follows_the_readme_and_stands_alone():
+    """PyPI draws no Mermaid and resolves a relative link under its own address."""
+    page, readme = ((ROOT / name).read_text(encoding="utf-8") for name in ("PYPI.md", "README.md"))
+    prompt = re.search(r"```text\n.*?```", readme, re.S)[0]
+    assert prompt in page, "the text to paste differs from the README's"
+    assert "```mermaid" not in page
+    assert [link for link in re.findall(r"\]\(([^)]+)\)", page) if not link.startswith("https://")] == []
+    assert 'readme = "PYPI.md"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+
 def test_the_help_says_a_person_alone_with_no_forge_is_served():
     """Read first by an agent deciding whether nstack fits its person (#834)."""
     parsers = _parsers()

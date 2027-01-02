@@ -9,7 +9,24 @@ Positioning and vocabulary: [`PRODUCT.md`](PRODUCT.md) §1.
 
 > **Status: v0.58.0, published** on [PyPI](https://pypi.org/project/napkinstack/).
 > What each version changes, engine and project apart: [`CHANGELOG.md`](CHANGELOG.md).
-> What is open: [`docs/governance/workstreams.md`](docs/governance/workstreams.md).
+> What is open: [`docs/governance/workstreams.md`](docs/governance/workstreams.md#open).
+
+**What it does**: an agent's change that reaches into another module, breaks a contract someone uses, or
+arrives without the evidence its risk asks for fails its checks, and the message says what to do. You decide what
+is built, and read evidence instead of every line.
+
+**Not for** a prototype of a few days: plain prompting is faster there, and nstack does not claim otherwise
+([`PRODUCT.md`](PRODUCT.md)). It pays from the first module someone else must review.
+
+**What to know before you start**
+- It is before 1.0: versions come often, and one may ask a project for a change; its *Migration* says which.
+- It is used daily with Claude Code. Codex, Copilot and the others are compatible by their documentation.
+- Its projects run on GitHub. On GitLab, Forgejo or Gitea, none has run yet.
+- Adopting an existing project is rehearsed, not yet proven on a delivered one.
+- It writes plain files in your repository, and your code never imports it.
+
+Help, or a defect: [an issue](https://github.com/NapkinStack/napkinstack/issues/new/choose); from inside a
+project, `nstack feedback`. A vulnerability: [`SECURITY.md`](SECURITY.md), never an issue.
 
 ## Start with your agent
 
@@ -33,7 +50,8 @@ flowchart LR
     I["Install<br/>uv tool install"]:::cmd --> N["nstack init"]:::cmd
     N --> G["Publish on its forge<br/>on GitHub: nstack settings --apply"]:::human
     G --> D["nstack doctor<br/>read-only"]:::cmd
-    D --> M["nstack new-module"]:::cmd
+    D --> I2["nstack discover<br/>the idea, then the framing"]:::cmd
+    I2 --> M["nstack new-module"]:::cmd
     M --> W["Work in pull requests<br/>the team and its agent"]:::human
     W --> U["nstack update<br/>merged branch"]:::cmd
     U --> P["PR reviewed<br/>validated by CI"]:::human
@@ -84,7 +102,7 @@ nstack init my-project
 
 **Supported systems: Linux and macOS.** Every pull request runs the suite on Linux; macOS runs
 it on each change of the default branch, every night, and on the pull requests that touch the
-shell scripts or the sandbox. On Windows, run nstack inside WSL: its scripts, and the
+shell scripts or the sandbox — a run that informs, and blocks neither a merge nor a release. On Windows, run nstack inside WSL: its scripts, and the
 projects' own, assume bash, and the suite does not run on native Windows.
 
 To try it without installing anything, or to install it from this repository instead of the
@@ -94,6 +112,9 @@ registry — always pinned to a release tag:
 uvx --from "git+https://github.com/NapkinStack/napkinstack@v0.58.0" nstack init my-project
 uv tool install "napkinstack @ git+https://github.com/NapkinStack/napkinstack@v0.58.0"
 ```
+
+With `uvx`, nothing stays installed: each later command keeps the same prefix, and the project's hooks
+need `pre-commit`, which `uv tool install pre-commit` gives.
 
 **Two channels, one published artefact.** The registry publishes: the PyPI artefact of a
 `vX.Y.Z` tag carries a provenance attestation tying it to the workflow and the commit of this
@@ -110,38 +131,38 @@ Each project then pins its version and changes it through `nstack update`.
 ## The commands
 
 Each command says what it is for, when to use it, and an example: `nstack <command> --help`;
-in a project, `.nstack/handbook/commands.md` holds the same text, generated from it, for an agent
-that reads the repository without running nstack ([#674](https://github.com/NapkinStack/napkinstack/issues/674)).
+[`commands.md`](skeleton/.nstack/handbook/commands.md) holds the same text, generated from it; a project
+has it in `.nstack/handbook/`, for an agent that reads the repository without running nstack.
 
 | Command | Role |
 |---|---|
-| `nstack init <folder>` | Creates the project: skeleton, git repository, initial commit — said with the identity it is by, warned on GitHub when that address is not its private one —, the next steps for its forge (`--forge`, GitHub by default; `none` without one), then where the work starts: `AGENTS.md`, and `nstack discover` for an idea not framed yet; each answer given as an option or asked (`--project-name`, `--github-repo` or `--repository`, `--owner-team` — on GitHub, never an organisation's name alone; with no forge, a name for the person —, `--agents`, the agent tools the team uses) |
-| `nstack adopt start\|import\|check` | Takes over an existing project from a source read, never written: `start` creates the project and records the source and what it is read at; `import` brings one module of the decided cut, unchanged with its history, before the first push, and locks its files and its build's output; `check` compares each with its lock, in `Module checks` (`.nstack/playbooks/adoption.md`). Not for a project whose root its users consume: it is adopted in place, with no verb |
-| `nstack doctor` | Checks the workstation and, on GitHub, its settings, read-only; off GitHub says what it cannot verify; names a newer published version, and says when several agents work here with no start command named for a verifier's session |
-| `nstack settings [--apply]` | Prints the calls that would bring the GitHub settings to the checklist; with `--apply`, makes them under the person's own credential — `GH_TOKEN`, or else their `gh` login — once they confirm the plan at the keyboard, then reads the result back — never an agent's, never in CI |
-| `nstack new-module <name> <owner> <criticality> [--user-facing]` | Creates a module, with no imposed stack |
-| `nstack new-contract <name> [--owner <owner>]` | Creates a contract and, the first time, the module that holds them all |
-| `nstack check`, `format`, `test`, `bootstrap`, `clean` `[module]`; `nstack run <module>` | Run the commands declared in the module's manifest |
-| `nstack discover <idea-file>` | Starts a discovery for your agent: the idea kept, its document created |
-| `nstack plan` | Opens with what needs a person, or says nothing does; then the discovery, the charter and the cycles: formats, one cycle at a time, closures, and the decisions due at a closure; the project across its cycles, who holds what, and a deliverable that has grown too large; `--prune` removes the empty start branches it names |
-| `nstack claim <deliverable or '#issue'> [--take-over]`; `nstack unclaim …` | Takes a ready deliverable — or an issue no cycle plans — for a session before its first change, on a branch of its own the shared remote refuses to a second taker; gives it back, an issue's empty start branch removed with it ([ADR-0007](docs/adr/0007-hold-a-deliverable-on-a-branch-of-its-own.md)) |
-| `nstack deliver <deliverable> --held [N=]#PR` | Records that a merged deliverable is delivered, criterion by criterion, with no pull request, and removes its empty start branch; refused with no merge of it; `--merged <commit>` names a merge whose message names it in no way it reads; `--write-states` writes the states at a closure ([PDR-0022](docs/pdr/0022-agents-deliver-alone-a-person-is-asked-only-where-it-matters.md)) |
-| `nstack agent add <name>`; `nstack agent run <name> -- <command>`; `nstack agent status` | Gives an agent its own GitHub App and a clone that commits as it and runs the project's hooks — `add` is a person's, two clicks at the forge; starts the agent there without the person's credentials, says what it keeps of them, gives Claude Code settings of its own and the project's skills as a plugin of the session; `status` tells an agent who it is, a person this project's agents (`--all`: every project's) ([ADR-0004](docs/adr/0004-give-agents-their-own-github-identity.md)) |
-| `nstack board [--dry-run]` | Shows the cycles and their deliverables on GitHub, one way: milestones and issues ([ADR-0008](docs/adr/0008-show-the-plan-as-milestones-and-issues-applied-by-ci.md)); a dry run also previews what a proposed cycle's acceptance would create |
-| `nstack dashboard [--out DIR] [--no-open] [--live] [--host ADDRESS]` | Writes one HTML page for the person who decides — what waits for them, the lots, the past cycles, who did what, the decisions and whether they still hold, the nstack version used and what each changed, and the tokens used when Claude Code's files are on this machine — and opens it; `--live` serves it instead, kept up to date until Ctrl-C, to this machine alone unless `--host` says more ([PDR-0034](docs/pdr/0034-the-decider-reads-a-project-s-progress-on-one-local-page.md)) |
-| `nstack fitness` | Manifests, boundaries between modules, skills, plan, hygiene — each also runs alone: `manifests`, `boundaries`, `skills`, `plan`, `hygiene` |
-| `nstack pr-scope` | One PR = one module, review budget |
-| `nstack modules [--changed-since <base> [--with-contract-sides]]` | The project's modules, or those with a file changed since a base; with the second option, also every provider and the declared consumers of a contract version the change touches |
-| `nstack compat [module] --base <base>` | A contract version consumed, stable or deprecated changes only with the project's merged comparator |
-| `nstack e2e [module]` | Runs the module's end-to-end scenarios, when declared — one run at a time on a machine, unless the module declares it sealed |
-| `nstack release [module] [args]` | Makes each module's artefacts into `dist/<module>/`, each after what it assembles; what follows a named module goes to its command |
-| `nstack pr-check` | The test sheet, the cycle and the attested checks, read from the pull request description, or, on GitHub, from the verifier's signed comment or review — and the title (`PR_TITLE`, `--title`), which must name the deliverable as a squash leaves it (K3); an approval behind the head (R1) or by Copilot's code review alone (R2) is warned |
-| `nstack landed --span <before>..<after>` | What reached this branch outside a pull request, recorded |
-| `nstack attest --base <base> --body-file <description>` | The CI's checks run here, on a clean head — on GitHub, the verifier's signed sheet read as CI reads it; the run recorded on the commit, in git (`refs/notes/nstack/checks`), and shown on GitHub as `nstack / local checks`; the module checks a run passed are kept while what they read is unchanged (`--again` runs them); a failed check names its tool's last lines and keeps its whole output under `.git/nstack/attest/`; each step and each module is said as it starts, and a run stopped from outside says where it was and that it wrote no record; `--void <commit> --reason <why>` marks a record known unsound, never kept from again |
-| `nstack skills` | Exposes the playbooks as skills for the agents: `.claude/skills/` for Claude Code, `.agents/skills/` for Codex and the open layout, only those the declared agent tools read; committed, so a fresh clone has them |
-| `nstack feedback draft\|check\|list\|send\|drop` | Reports a friction with the framework itself upstream: an agent or a person drafts it — versions and doctor's findings added, related upstream issues listed, addresses, home paths, secrets and the project's names refused —, `upstream_feedback` says how it leaves: `auto`, at once, with the drafter's GitHub CLI — an agent's App, as a program sends its own diagnosis; without one, a person at their terminal gets the pre-filled form; what waits, `doctor` says and the person sends after reading it; `ask` (default), a person sends it from their terminal, asked before each, with their GitHub CLI or else the pre-filled form; `off`, nothing |
-| `nstack config [<setting> [<value>]] [--session <id>]` | Lists the project's settings — `checks`, `approval`, `hold_days`, `agent_sockets`, the review budget, `lot_size`, `upstream_feedback`, `agents` — each with its value and whether it is the default; a new value is laid on a branch, the files written from it following, for a pull request a human approves |
-| `nstack update [--session <id>] [--forge <name>]` | Lays the new version on a branch to review; an agent's session as the commit's `Agent-Session` trailer; `--forge` moves the project to another forge, its own lines kept; refuses before it writes where an agent's sandbox closes what it rewrites; says, in its output and its commit, what the versions crossed change in the project and leave it to do; ends with what this workstation installs before the push, and what the others, the forge and the open sessions do once it is merged |
+| `nstack init <folder>` | Creates the project: skeleton, git repository, first commit, next steps |
+| `nstack adopt start\|import\|check` | Takes over an existing project, from a source it reads and never writes |
+| `nstack doctor` | Checks the workstation and the GitHub settings, read-only |
+| `nstack settings [--apply]` | Shows the GitHub settings to change; with `--apply`, a person applies them |
+| `nstack new-module <name> <owner> <criticality>` | Creates a module, with no imposed stack |
+| `nstack new-contract <name>` | Creates a contract between modules |
+| `nstack check`, `format`, `test`, `bootstrap`, `clean`, `run` | Run the commands a module declares |
+| `nstack discover <idea-file>` | Starts from an idea: what to find out before any code |
+| `nstack plan` | What needs a person, then the discovery, the charter and the cycles |
+| `nstack claim`, `unclaim` | Takes a deliverable before its first change, so that two never build it; gives it back |
+| `nstack deliver <deliverable>` | Records a merged deliverable as delivered, criterion by criterion |
+| `nstack agent add\|run\|status` | Gives an agent its own GitHub identity, and starts it without yours |
+| `nstack board` | Shows the cycles on GitHub, as milestones and issues |
+| `nstack dashboard` | One local page for the person who decides: what waits for them, what is done, by whom |
+| `nstack fitness` | The structural checks together; each alone: `manifests`, `boundaries`, `skills`, `plan`, `hygiene` |
+| `nstack pr-scope` | One pull request, one module, within the review budget |
+| `nstack modules` | Lists the modules, or those changed since a commit |
+| `nstack compat [module] --base <base>` | Proves a contract version someone uses still compatible |
+| `nstack e2e [module]` | Runs the module's end-to-end scenarios |
+| `nstack release [module]` | Builds each module's artefacts into `dist/<module>/` |
+| `nstack pr-check` | Reads a pull request: its test sheet, its deliverable, its approvals |
+| `nstack landed --span <before>..<after>` | Names what reached a branch outside a pull request |
+| `nstack attest --base <base> --body-file <description>` | Runs the CI's checks here, and records the result on the commit |
+| `nstack skills` | Gives the agents the playbooks as skills |
+| `nstack feedback draft\|check\|list\|send\|drop` | Reports a friction with nstack itself, without the project's names |
+| `nstack config [<setting> [<value>]]` | Lists the project's settings; lays a change on a branch to approve |
+| `nstack update` | Lays the new version on a branch to review |
 
 **Prerequisites**: uv and git. The guardrails really block on a public GitHub repository,
 or on a private one under the Team or Pro plan; on a private repository on the Free plan
@@ -150,7 +171,7 @@ CI informs without blocking, and `doctor` says the repository *unguarded*
 Off GitHub (GitLab, Forgejo, Gitea, another forge or none), the checks are attested on the
 workstation and every command says what it cannot verify ([PDR-0018](docs/pdr/0018-git-is-required-the-forge-is-the-project-s-choice.md)).
 
-**AI**: NapkinStack embeds none. The team's agent (Claude Code, Codex, Copilot…) reads the
+**AI**: NapkinStack embeds none. The team's agent reads the
 kernel and the playbooks, runs the commands, and CI accepts or refuses its proposals
 exactly as it would any other contributor's.
 
