@@ -433,7 +433,9 @@ def check_code(root: Path, modules: dict[str, dict]) -> dict[str, set[str]]:
                          f"'{name}' references the code of '{other_name}'"
                          f"{' through an import' if via_import else ' through a path into its folder'}. "
                          f"Two modules know each other only through a contract (.nstack/handbook/03-contracts.md): "
-                         f"read the one '{other_name}' provides.")
+                         + (f"read the one '{other_name}' provides." if modules[other_name]["provides"] else
+                            f"'{other_name}' provides none yet.\n      Action: nstack new-contract <name>, then "
+                            f"read '{other_name}' through it."))
 
     # B5 - access to someone else's data
     for name, mod in modules.items():

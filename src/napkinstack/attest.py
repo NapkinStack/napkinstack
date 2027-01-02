@@ -1087,6 +1087,10 @@ class _Running:
 
 def run(root: Path, base: str, body_file: Path | None, labels: str | None, accept_identity: bool = False,
         again: bool = False) -> int:
+    if _git(root, "rev-parse", "--git-dir", check=False).returncode:
+        print(f"FAIL [attest] {root} is in no git repository: a record names a commit, and there is none.\n"
+              "      Action: run the command at the project root, or pass --root.")
+        return 1
     print(provenance.judged_by(root), flush=True)
     who, refused = _publishable(root, base, accept_identity)
     if refused:

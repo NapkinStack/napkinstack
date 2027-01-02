@@ -1,4 +1,4 @@
-# Repository yamllint rules: the default configuration, with only 5 style relaxations.
+# Repository yamllint rules: the default configuration, with only 6 style relaxations.
 # The substantive traps stay blocking (duplicate keys, "yes"/"on" values, indentation).
 # Run with --strict by pre-commit.
 
@@ -17,5 +17,6 @@ rules:
   document-start: disable       # `---` absent from GitHub and Dependabot files
   comments:
     min-spaces-from-content: 1  # aligned comments in the templates
+  comments-indentation: disable # a manifest's commented verbs, once one below them is declared
   truthy:
     check-keys: false           # the `on:` key of GitHub workflows; values stay checked

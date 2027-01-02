@@ -188,14 +188,69 @@ def test_a_github_project_s_update_keeps_its_own_lines_in_the_github_folder(tmp_
 
 # --- what the verifier of part 1 found --------------------------------------------------------
 
-def test_a_forge_chosen_interactively_still_gets_attested_checks(tmp_path):
-    """Asked by Copier, the forge is unknown before the copy: the engine settles `checks` after it."""
-    (tmp_path / ".copier-answers.yml").write_text("_commit: v0.15.0\nforge: gitlab\nchecks: forge\n", encoding="utf-8")
-    project.settle_checks(tmp_path, given={})
-    assert "checks: attested" in (tmp_path / ".copier-answers.yml").read_text(encoding="utf-8")
-    (tmp_path / ".copier-answers.yml").write_text("_commit: v0.15.0\nforge: gitlab\nchecks: forge\n", encoding="utf-8")
-    project.settle_checks(tmp_path, given={"checks": "forge"})  # the decider said it: kept
-    assert "checks: forge" in (tmp_path / ".copier-answers.yml").read_text(encoding="utf-8")
+def answering(command: list[str], keys: list[tuple[str, str]]) -> tuple[int, str]:
+    """Runs a command on a terminal of its own, and types each answer once its question is shown."""
+    import pty
+    import select
+    import time
+
+    pid, terminal = pty.fork()
+    if pid == 0:
+        os.environ["TERM"] = "xterm"
+        os.execv(command[0], command)
+    shown, seen, end = "", 0, time.monotonic() + 90
+    while time.monotonic() < end:
+        if keys and (at := shown.find(keys[0][0], seen)) >= 0:
+            seen = at + len(keys[0][0])
+            time.sleep(0.5)  # the prompt is drawn before it reads
+            os.write(terminal, keys.pop(0)[1].encode())
+        if not select.select([terminal], [], [], 0.2)[0]:
+            continue
+        try:
+            read = os.read(terminal, 65536)
+        except OSError:  # Linux: the command ended
+            break
+        if not read:
+            break
+        if b"\x1b[6n" in read:  # the prompt asks where the cursor is
+            os.write(terminal, b"\x1b[1;1R")
+        shown += read.decode(errors="replace")
+    else:
+        os.kill(pid, 9)
+    os.close(terminal)
+    return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), shown
+
+
+UP, DOWN, ENTER = "\x1b[A", "\x1b[B", "\r"
+
+
+@pytest.mark.parametrize("forge, chosen, repository, checks", [
+    ("github", ENTER, [("GitHub repository", "acme/demo\r")], "forge"),
+    ("gitlab", DOWN + ENTER, [("repository at its forge", "acme/demo\r")], "attested"),
+    ("none", UP + ENTER, [], "attested")])
+def test_init_at_a_terminal_creates_a_project_whichever_forge_is_answered(tmp_path, forge, chosen, repository, checks):
+    """D483: `none` and `gitlab` answered at the prompt were refused for `checks`, a question never asked."""
+    import sys
+
+    code, shown = answering(
+        [sys.executable, "-c", "import sys; from napkinstack.cli import main; sys.exit(main())", "init", str(tmp_path / "demo"), "--source", str(ROOT), "--ref", "HEAD"],
+        [("The forge where", chosen), ("Project name", "Demo\r"), *repository, ("Owner of the foundation", "alice\r"),
+         ("agent tools", ENTER)])
+    assert code == 0, shown
+    answers = yaml.safe_load((tmp_path / "demo" / ".copier-answers.yml").read_text(encoding="utf-8"))
+    assert (answers["forge"], answers["checks"]) == (forge, checks)
+
+
+def test_with_no_forge_nothing_speaks_of_a_pull_request_to_approve(tmp_path, capsys):
+    """D483: init's approval step and the settings' heading named a pull request no forge would hold."""
+    from napkinstack import config
+
+    root = create(tmp_path, "none")
+    assert "Approval:" not in capsys.readouterr().out
+    assert config.run(root) == 0
+    assert "pull request a human approves" not in capsys.readouterr().out.splitlines()[0]
+    create(tmp_path, "gitlab")
+    assert "Approval:" in capsys.readouterr().out
 
 
 def test_doctor_reads_the_ownership_file_where_the_forge_has_it(created):

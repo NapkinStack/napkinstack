@@ -149,8 +149,8 @@ def run(root: Path, name: str | None = None, said: str | None = None, session: s
               "what changed — then run again.")
         return 1
     if name is None:
-        print(f"The project's settings — the decider's, each changed in a pull request a human approves "
-              f"(nstack config <setting> <value>):")
+        how = "on a branch the decider reads" if project.forge(root) == "none" else "in a pull request a human approves"
+        print(f"The project's settings — the decider's, each changed {how} (nstack config <setting> <value>):")
         for key, setting in SETTINGS.items():
             current, source = value(root, key)
             print(f"  {key:<20} {_shown(current):<10} ({source}) — {setting.meaning}{_typed(key, current)}")

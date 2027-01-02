@@ -1363,3 +1363,19 @@ def test_a_commit_the_forge_made_of_the_agent_s_work_is_not_the_agent_s(pushing,
                    env={**os.environ, "GIT_AUTHOR_NAME": "scout[bot]", "GIT_AUTHOR_EMAIL": AGENT,
                         "GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"})
     assert hygiene.run(pushing) == 0, capsys.readouterr().out
+
+
+def test_b2_says_how_to_get_a_contract_when_the_other_module_provides_none(tmp_path, capsys):
+    """D483: it sent to *the one it provides* when there was none."""
+    write_module(tmp_path, "billing", VALID, {"src/app.py": "from modules.customers.api import customer\n"})
+    write_module(tmp_path, "customers", CUSTOMERS)
+    assert boundaries.run(tmp_path) == 1
+    assert "'customers' provides none yet.\n      Action: nstack new-contract <name>" in capsys.readouterr().out
+
+
+def test_nstack_alone_lists_its_commands(capsys):
+    """D483: it answered *the following arguments are required: command*, naming none."""
+    from napkinstack import cli
+
+    assert cli.main([]) == 2
+    assert "doctor" in capsys.readouterr().out

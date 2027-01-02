@@ -2021,3 +2021,10 @@ def test_a_record_waiting_for_the_verifier_is_no_a2_fault(tmp_path, monkeypatch,
     assert "[A2]" in out, "a fault beside the wait is said"
     if not required:
         assert f"(failed: {other})" in out, out
+
+
+def test_attest_outside_a_git_repository_is_refused_in_words(tmp_path, monkeypatch, capsys):
+    """D483: a traceback, CalledProcessError."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert attest.run(tmp_path, "main", None, None) == 1
+    assert "is in no git repository" in capsys.readouterr().out

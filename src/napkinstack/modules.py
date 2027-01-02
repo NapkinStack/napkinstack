@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 from napkinstack import assurance
-from napkinstack.project import answer, forge, organisation_owner, ownership
+from napkinstack.project import ANSWERS, answer, forge, organisation_owner, ownership
 from napkinstack.fitness.manifests import (changed_files, contract_entries, find_manifests,
                                            module_content)
 
@@ -65,10 +65,21 @@ RUNBOOK = """# Runbook - {name}
 """
 
 
+def _not_a_project(root: Path, command: str) -> bool:
+    """A folder that holds no project: a module written there would be in none, and say nothing of it."""
+    if (root / ANSWERS).is_file() or (root / "modules").is_dir():
+        return False
+    print(f"FAIL [{command}] {ANSWERS} not found in {root}: this folder is not a project created by nstack init."
+          "\n      Action: run the command at the project root, or pass --root.")
+    return True
+
+
 def create(root: Path, name: str, owner: str, criticality: str, user_facing: bool = False,
            beside: bool = False) -> int:
     """`beside`: the folder holds code imported unchanged (`nstack adopt import`, ADR-0012): the
     description is written beside it, and a file of the same name already there is the code's, kept."""
+    if _not_a_project(root, "new-module"):
+        return 1
     if not NAME.fullmatch(name):
         print(f"FAIL [new-module] invalid name '{name}': kebab-case expected, for example billing.")
         return 1
@@ -166,6 +177,8 @@ never seen the producer's code must be able to consume it from this page.>
 def create_contract(root: Path, name: str, owner: str | None = None) -> int:
     """A contract, and — the first time — the module that holds every contract (PDR-0012): a
     project has no `contracts/` before it has a boundary between two modules to write down."""
+    if _not_a_project(root, "new-contract"):
+        return 1
     if not NAME.fullmatch(name):
         print(f"FAIL [new-contract] invalid name '{name}': kebab-case expected, for example session-audio.")
         return 1
@@ -270,7 +283,8 @@ def next_steps(root: Path, name: str, criticality: str, user_facing: bool) -> li
              "proven tools for what the module must do, asked of the decider and searched for, before "
              "any code of its own",
              "Before its first file of code: commands.check and commands.test for its stack — "
-             "fitness (M7) requires them once the module holds more than its description"]
+             "fitness (M7) requires them once the module holds more than its description — and the module drawn "
+             "in modules/README.md, the project's map, which fitness (C8) asks for at the same moment"]
     if user_facing:
         steps.append("Before its first screen or command a person uses: .nstack/playbooks/ux.md, the conventions and "
                      "the states it covers")

@@ -334,14 +334,13 @@ def remote_forge(root: Path) -> tuple[str, str] | None:
     return host.group(1).lower(), found
 
 
-def settle_checks(root: Path, given: dict) -> None:
-    """A forge chosen at Copier's prompt is unknown before the copy: off GitHub, where no CI is
-    shipped, `checks` is attested unless the caller gave it (PDR-0018)."""
-    path = root / ANSWERS
-    if "checks" in given or not path.is_file() or forge(root) == "github":
-        return
-    text = path.read_text(encoding="utf-8")
-    path.write_text(re.sub(r"^checks: forge$", "checks: attested", text, flags=re.M), encoding="utf-8")
+def _ask_forge() -> str | None:
+    """The forge, asked before Copier's questions: the settings `init` gives Copier follow from it, and
+    Copier would refuse them for a forge chosen at its own prompt (D483). None when the person stops."""
+    import questionary
+
+    return questionary.select("The forge where the project's changes merge", choices=list(FORGES),
+                              default="github").ask()
 
 
 def init(destination: Path, answers: dict[str, str | None], source: str, ref: str) -> int:
@@ -367,6 +366,10 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
     data = {question: value for question, value in answers.items() if value is not None}
     if "github_repo" in data:
         data.setdefault("forge", "github")  # a GitHub repository named: the forge needs no asking
+    if "forge" not in data and sys.stdin.isatty():
+        if (asked := _ask_forge()) is None:
+            return 1
+        data["forge"] = asked
     named = data.get("forge", "github")
     if named in ("github", "none") and data.get("repository"):
         print(f"FAIL [init] --repository names a repository at another forge, and this project's forge is "
@@ -378,10 +381,8 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
               "      Action: give its repository at that forge with --repository, or choose --forge github.")
         return 1
     # Not asked at init (Copier would ask): a project on GitHub starts on its CI; elsewhere no CI
-    # is shipped, and its checks are attested (PDR-0018) — settled after the copy when the forge
-    # was asked by Copier itself.
-    # Asked by Copier instead — the owner, or the forge —, the owner is read by nstack doctor (L10):
-    # a prompt cannot ask the forge.
+    # is shipped, and its checks are attested (PDR-0018).
+    # An owner asked by Copier is read by nstack doctor (L10): a prompt cannot ask the forge.
     owner = str(data.get("owner_team") or "")
     if data.get("forge") == "github" and owner and organisation_owner(owner, "init", f"--owner-team {owner}/<team>"):
         return 1
@@ -416,7 +417,6 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
         print(_explain(exc, "init", destination, source, ref))
         return 1
 
-    settle_checks(destination, given=data)
     _normalise_agents(destination)  # asked by Copier at a terminal: written as the engine reads it
     skilled, skills_said = _generate_skills(destination)  # committed with the project: a fresh clone's agent has them
     created = _answers(destination)
@@ -469,7 +469,8 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
           "works — nstack attest — and the repository is unguarded: nothing at the forge refuses a merge "
           "(.nstack/handbook/07-governance.md).")
     print("  3. Check the workstation, read-only: nstack doctor")
-    print(_approval_step(created))
+    if named != "none":  # no forge, no pull request to approve: INSTALL.md says what the team does instead
+        print(_approval_step(created))
     return 0
 
 
@@ -1305,8 +1306,8 @@ def change_answer(root: Path, name: str, wanted: object, was: str, session: str 
               f"      Action: fix it, then {_commit_steps(root)}.")
         return 1
     print(f"Branch {branch}: {name} {was} -> {shown}, at NapkinStack {version} — "
-          f"{len(changed)} file(s), the answers file among them. The decider's word: a pull request a human "
-          "approves.")
+          f"{len(changed)} file(s), the answers file among them. The decider's word: "
+          + ("the decider reads it before the merge." if forge(root) == "none" else "a pull request a human approves."))
     if renamed := _renamed(str(answers.get("_src_path") or "")):
         print(renamed)
     print(f"\n{next_step(root, branch)}")

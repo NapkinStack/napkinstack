@@ -92,3 +92,21 @@ def test_charter_after_a_go(tmp_path, capsys):
     write(tmp_path, "discovery.md", decided("go"))
     framed(tmp_path)
     assert plan.run(tmp_path) == 0, capsys.readouterr().out
+
+
+@pytest.mark.parametrize("decision, said", [("proposed", "continue it with your agent"), ("go", "the charter comes next")])
+def test_plan_says_where_an_open_discovery_stands(tmp_path, capsys, decision, said):
+    """D483: `nstack plan` right after `nstack discover` said nothing of it."""
+    project(tmp_path)
+    discover(tmp_path, idea(tmp_path), capsys)
+    page = tmp_path / "docs" / "project" / "discovery.md"
+    page.write_text(page.read_text(encoding="utf-8").replace("decision: proposed", f"decision: {decision}"), encoding="utf-8")
+    plan.run(tmp_path)
+    assert said in capsys.readouterr().out
+
+
+def test_plan_no_longer_speaks_of_the_discovery_once_the_charter_is_accepted(tmp_path, capsys):
+    framed(tmp_path)
+    (tmp_path / "docs" / "project" / "discovery.md").write_text(TEMPLATE.replace("proposed", "go"), encoding="utf-8")
+    plan.run(tmp_path)
+    assert "discovery.md, decision" not in capsys.readouterr().out

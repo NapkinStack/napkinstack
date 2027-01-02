@@ -113,3 +113,18 @@ def test_a_user_facing_module_s_next_steps_name_the_ux_playbook_and_no_other_s_d
     assert ".nstack/playbooks/ux.md" in said[True] and "ux.md" not in said[False], said
     assert (Path(__file__).parents[2] / "skeleton/.nstack/playbooks/ux.md").is_file()
     assert said[False].index("nstack bootstrap web") < said[False].index("nstack check web") < said[False].index("nstack fitness"), said
+
+
+def test_a_module_or_a_contract_outside_a_project_is_refused_and_nothing_is_written(tmp_path, capsys):
+    """D483: both wrote their folders wherever they were run, exit 0."""
+    assert modules.create(tmp_path, "web", "acme/core", "standard") == 1
+    assert modules.create_contract(tmp_path, "orders", "acme/core") == 1
+    out = capsys.readouterr().out
+    assert "FAIL [new-module] .copier-answers.yml not found" in out and "FAIL [new-contract]" in out
+    assert not list(tmp_path.iterdir())
+
+
+def test_a_new_module_s_next_steps_name_the_map_fitness_asks_for(tmp_path):
+    """D483: C8 refused the first file of code for a page no step had named."""
+    step = next(s for s in modules.next_steps(tmp_path, "web", "standard", False) if s.startswith("Before its first file"))
+    assert "modules/README.md" in step and "C8" in step
