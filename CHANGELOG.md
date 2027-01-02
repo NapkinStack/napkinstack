@@ -23,6 +23,27 @@ a patch.
 
 ---
 
+## v0.59.0 — 2027-01-02
+
+D481 and D482: `nstack doctor` checks where a `CLAUDE.md` really leads, and OpenCode joins the agent tools nstack knows. D481 is for this repository alone: seven of its decision records say what became of their date.
+
+A minor: a green project can turn red in one case, a `.claude/CLAUDE.md` that holds the line `@AGENTS.md`. The Migration gives the line to put instead.
+
+**In the engine**
+
+- **`nstack doctor`, L11**, reads the line that imports `AGENTS.md` as Claude Code's documentation says: from the folder of the file that holds it. In `.claude/CLAUDE.md`, the right line is `@../AGENTS.md`. L11 refused it, and accepted and advised `@AGENTS.md`, which leads to `.claude/AGENTS.md`. The same holds in a module (D482).
+- **L11** accepts a `CLAUDE.md` that is a link to `AGENTS.md` (D482).
+- **`opencode`** is a known agent tool: `nstack config agents` and `nstack init` take it without `nstack doctor` saying that no adapter is known for it. It reads `AGENTS.md` by itself (D482).
+
+**In your project**
+
+- The handbook says where GitHub Copilot, Cline, Junie and Antigravity stop short of reading every `AGENTS.md`, by their vendors' documentation (`04-ai-context.md` §3), and gives L11's line for `.claude/` (`RULES.md`).
+- The `agents` question names `opencode`.
+
+**Migration.** Only a project with a file `.claude/CLAUDE.md`, at its root or in a module, has something to check. If that file holds the line `@AGENTS.md`, replace the line by `@../AGENTS.md`. `nstack update` does not do it: the file is yours. Everyone else has nothing to do; a `CLAUDE.md` beside its `AGENTS.md` keeps `@AGENTS.md`.
+
+If you change nothing, `nstack doctor` is red; no commit and no CI check shipped by nstack depends on it. Claude Code goes on as before: unless another file imports `AGENTS.md`, it works without your project's rules.
+
 ## v0.58.0 — 2027-01-02
 
 D478 to D480: a contract version keeps every module that provides it, and the graph of the modules follows the version each one reads.
