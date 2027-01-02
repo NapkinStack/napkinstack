@@ -75,7 +75,7 @@ holds only its description: its verbs report that there is nothing to run yet, a
 `format` is the formatter's check alone — `cargo fmt --check`, `ruff format --check`, `prettier --check .`,
 `gofmt -l`: it moves out of `check`, and `Module checks` runs it before `check`, so the one line is
 judged at the commit and in CI alike. At the commit, where nstack or the formatter is not installed —
-an agent's sandbox, a newcomer's machine —, the hook says so and lets the commit go: CI judges. The
+an agent's sandbox, a newcomer's machine —, the hook says so and lets the commit go: CI, or `nstack attest`, judges. The
 command that rewrites the files (`cargo fmt`) belongs in the module's `AGENTS.md`, never in `format`.
 
 What a module's checks need from the CI machine — a kernel setting, a system package — is its
@@ -255,20 +255,6 @@ The OS therefore declares **capabilities**, and a *tooling profile*
 (`.nstack/tooling-profile.md`) maps them onto the tools of the moment. Changing tool then
 happens without touching the OS.
 
-| Capability | What it is for |
-|---|---|
-| Searching and navigating the repository | A local inventory without loading everything |
-| Reliable documentary research | Verify rather than assume (`04-ai-context.md` §6) |
-| Access to official sources | Versions, APIs, real constraints |
-| Running commands and tests | Making the oracle actually executable |
-| Git, issue and pull request interaction | Traceability and small batches |
-| Agent identity | Changes arrive under the agent's own name, behind the approval the project asks for |
-| UI inspection and screenshots | UX validation beyond "it compiles" |
-| Driving a browser, an emulator or a desktop interface | Explored scenarios of a test sheet, with their evidence |
-| Security analysis | Integrated automated checks |
-| Architecture analysis | Support for the fitness functions |
-| Specialised agents | Independent review, isolated investigation |
-
 **Criteria for choosing a tool**: the project, security, confidentiality, reliability,
 cost, maturity, integration, and above all **the ability to be automated**. A tool useful
 only interactively can never become a guarantee.
@@ -289,11 +275,11 @@ What the skeleton and its engine provide from day one:
 
 - the kernel and the playbooks;
 - execution of the standard verbs declared in the manifests;
-- the ADR, PDR, issue and pull request templates;
+- the ADR, PDR and pull request templates, and on GitHub the issue forms;
 - the fitness functions of `07-governance.md` §3, 1 to 9: the declared graph, cycles,
   another module's data, contract compatibility and consumers, lifecycle statuses and
   dates, one pull request one module, the module envelope;
-- CI with the checks of the `standard` level;
+- on GitHub, CI with the checks of the `standard` level;
 - CODEOWNERS, and the checklist of forge settings, which the engine verifies read-only (`doctor`) and
   applies under the owner's own credential (`settings --apply`);
 - module creation;

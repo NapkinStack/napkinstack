@@ -110,7 +110,7 @@ def test_an_engine_older_than_the_verb_lets_the_commit_go(tmp_path):
 
 
 @pytest.mark.parametrize("formats, said", [
-    ({"billing": "no-such-formatter --check"}, "billing: its formatter is not installed here: judged in CI"),
+    ({"billing": "no-such-formatter --check"}, "billing: its formatter is not installed here: CI, or nstack attest, judges"),
     ({"billing": None}, "billing: format not declared, no formatter to run"),
 ])
 def test_a_formatter_missing_here_or_undeclared_lets_the_commit_go(tmp_path, formats, said):
@@ -123,7 +123,7 @@ def test_a_formatter_missing_here_or_undeclared_lets_the_commit_go(tmp_path, for
 def test_without_nstack_the_commit_goes_and_ci_judges(tmp_path):
     project = _project(tmp_path, {"billing": UGLY})
     done = _commit(project, {"modules/billing/src/page.txt": "ugly\n"}, engine=False)
-    assert done.returncode == 0 and "nstack is not installed: formatting is judged in CI" in done.stdout
+    assert done.returncode == 0 and "nstack is not installed: CI, or nstack attest, judges the formatting" in done.stdout
 
 
 def test_module_checks_runs_the_formatter_too():

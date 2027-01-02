@@ -168,7 +168,7 @@ folder is empty at creation, and each file is born the day a constraint, a decis
 incident gives it a first line — as early as a discovery's intake, where a project settles
 the language it writes in.
 
-**The framework never names a stack, a tool or a business domain.** A project rule is
+**The framework imposes no stack, no tool and no business domain**; a tool it names is an example. A project rule is
 written in a project document, never in the kernel or a playbook: the framework's files
 keep merging cleanly at every update.
 
@@ -195,11 +195,6 @@ when it becomes writable and what keeps it current: `06-decisions.md` §10.
 The framework's words — who, the work, modules and contracts, rules, records — each in one plain
 sentence, with where you meet it and an example: [`glossary.md`](glossary.md). A rule's code is
 explained in [`RULES.md`](RULES.md).
-
-> **Note.** The **FDR** (Functional Design Record) format does not exist in this OS. It
-> overlapped the PDR and a deliverable's acceptance criteria without adding distinct value.
-> For genuinely complex cases, it becomes an **optional section of the PDR**.
-> Justification: `06-decisions.md` § "Why only two formats".
 
 ---
 

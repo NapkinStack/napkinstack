@@ -119,7 +119,7 @@ budgets (F6) are the project's to build: the framework ships no check for them.
 
 ### The basic fitness functions
 
-To put in place from the second module onwards, in order of return:
+Delivered, and run from the first module: 1 to 9. The tenth is the project's to build. In order of return:
 
 | # | Function | Detects |
 |---|---|---|
@@ -162,24 +162,8 @@ A's manifest does not declare B; use contract `b-api@v2`" will be respected.
 
 ## 4. What to automate
 
-In decreasing order of return:
-
-```
-Immediately, at almost no cost
-  format · lint · type checking · secret detection · commit conventions
-
-From the 2nd module
-  unit tests · build · fitness functions 1 to 3 · one PR = one module
-
-From the 1st inter-team contract
-  schema validation · contract tests · compatibility · consumers
-
-From going to production
-  security analysis · dependencies/CVE · smoke tests · post-deployment verification
-
-When the volume justifies it
-  integration tests · targeted E2E · performance budgets · merge queue
-```
+Format, lint, types, secrets, unit tests and the fitness functions come first: cheap, and owed from
+the first module. What each criticality adds is the matrix of `05-workflow.md` §7.
 
 **The critical checks run in CI.** Local hooks give fast feedback but are **never** the
 only barrier: they are bypassable, disableable, and absent on a newcomer's machine.
@@ -255,7 +239,7 @@ Criticality is declared in the manifest, so CI knows which checks to apply to wh
 module. It is not decided pull request by pull request, which would trigger the
 discussion at the worst possible moment.
 
-**It is revisable**, by ADR: a module going to production changes value. Raising it takes
+**It is revisable**, in a reviewed change to the manifest that the module's owner approves: a module going to production changes value. Raising it takes
 effect on the next run, with no migration; the checks the new value requires apply to the next
 pull request that changes the module.
 
@@ -404,8 +388,8 @@ a person's `@dependabot recreate`. The agent fetches the base and the head toget
 the head out as it stands (`git fetch origin main pull/<number>/head:refs/remotes/origin/pr/<number>
 && git checkout --detach origin/pr/<number>`), then runs `nstack attest`: the record names who ran
 the checks, never who wrote the commit, and each new head is attested again. The route covers
-updates outside the modules; a bot's update inside one is delivery work like any other, with its
-deliverable or the out-of-cycle label.
+updates inside a module too: no deliverable is owed, and a sheet only at `critical`
+(`05-workflow.md` §7).
 
 **A record is published with the repository**: the notes are pushed, and every step's output
 travels in them. `nstack attest` writes the checkout's root as `<root>` and the home folder as `~`,
@@ -495,7 +479,7 @@ The forge does the sorting, path by path:
   changes as two contributors' agents would. What a second agent cannot do, nobody's can: approve
   what a human must, or what it pushed. So the answer changes nothing until a second agent works
   under an identity of its own; `doctor` says so while the history shows a single one.
-- **On one OS user, independence holds by restraint.** A session that user runs can start another
+- **On one operating-system user, independence holds by restraint.** A session that user runs can start another
   agent and approve under its name, and the forge cannot tell; denying it the other agents' keys
   narrows this, and does not end it. A verifier that the author's sessions truly cannot impersonate
   runs under another OS user or on another machine.

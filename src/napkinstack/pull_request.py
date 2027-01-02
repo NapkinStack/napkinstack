@@ -940,7 +940,7 @@ def check_cycle(root: Path, body: str, labels: set[str], today: datetime.date, f
     if LABEL in labels:
         if not JUSTIFICATION.search(body):
             fail("K4", f"label {LABEL} without its justification.\n      Action: add "
-                       "\"Out of cycle: <reason>\" to the description — an incident, a production defect.")
+                       "\"Out of cycle: <reason>\" to the description — an incident, a defect, a flaky test, a trivial fix.")
         else:
             _planned_work(root, JUSTIFICATION.search(body)[1], warn)
         return

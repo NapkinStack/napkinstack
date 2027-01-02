@@ -52,7 +52,7 @@ coverage/
 Thumbs.db
 Desktop.ini
 
-# Sensitive material — see SECURITY.md S1
+# Sensitive material — see .nstack/playbooks/security.md, SEC1
 # This REDUCES accidents, it PROTECTS nothing: the real barriers are gitleaks
 # (hook and CI) and push protection (CONTRIBUTING.md).
 *.pem

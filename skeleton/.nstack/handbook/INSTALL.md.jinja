@@ -39,7 +39,7 @@ by `nstack attest`, and nothing refuses a merge but what the forge is set to ref
 | Private vulnerability reporting | Yes | Does not exist | Does not exist |
 | CI minutes | Unlimited | 2 000 per month | Per the plan |
 
-`nstack doctor` reads these settings and answers in one word. **Guarded**: the forge refuses
+`nstack doctor` reads these settings and answers with one of three. **Not verified**: a setting could not be read, so nothing is claimed. **Guarded**: the forge refuses
 what the checklist asks it to refuse. **Unguarded**: nothing here refuses a merge — and it
 keeps apart what your plan forbids, which you can do nothing about, from what is simply not
 in place yet. A project that has done everything its plan allows is reported as compliant,
@@ -54,7 +54,7 @@ mention such a commit, and where a ruleset does refuse, it catches a bypass.
 **Where the CI runs.** Every job runs on GitHub's hosted Ubuntu unless the repository
 variable `NSTACK_RUNS_ON` names another runner label — a self-hosted runner, for a private
 repository whose hosted minutes are spent: `gh variable set NSTACK_RUNS_ON --body
-<label>`. Such a runner needs `git` on its path — and the GitHub CLI, `gh`, which the *Sheet signed*
+<label>`. Such a runner needs `git` and `curl` on its path — and the GitHub CLI, `gh`, which the *Sheet signed*
 workflow calls —, and whatever each module's commands need —
 its toolchain, its system libraries — which hosted Ubuntu mostly preinstalls; the workflows
 install uv themselves. A runner stopped leaves every run queued until it returns. Removing

@@ -89,7 +89,7 @@ are wrong — frame smaller.
 
 ### Escaped defects
 
-The share of merged pull requests a defect found within 30 days of their merge names — the bug
+The share of merged pull requests a defect found within 30 days of their merge names — on GitHub, the bug
 form asks for the pull request that brought it. Read per module, and per answer to who approves
 (`approval: human` or `agent`, `07-governance.md` §7): it is what tells whether an agent's
 approval holds where the project lets it count.
@@ -176,7 +176,7 @@ Three meetings are enough. All of them produce a decision, never a mere observat
 |---|---|---|---|
 | **Boundary review** | Monthly | Cross-module PRs, fitness function violations, overdue contractions | *Architecture* issues, or nothing |
 | **Decision review** | At each cycle's closure | ADRs/PDRs whose criterion has come due, as C10 names them | A reading line: met · missed · superseded; a missed one, a decision of its own |
-| **Automation backlog review** | Quarterly | Rules still living in the prompt | Automate · remove · renew with a deadline |
+| **Automation backlog review** | At each cycle's closure | Rules still living in the prompt | Automate · remove · renew with a deadline |
 
 The last two can be held together: they address the same subject from two sides — what
 should have left the prompt, and what should have left the product.
@@ -185,18 +185,8 @@ should have left the prompt, and what should have left the product.
 
 ## 6. Improving the OS itself
 
-The OS is subject to its own rules. In particular:
-
-**The kernel has a budget.** 250 lines. Adding a rule means removing another or
-automating it. Without that constraint the kernel grows at every incident and turns back
-into the 6 000-word document it replaces.
-
-**Every rule in the prompt is a candidate for automation.** Its presence in the kernel or
-in a playbook is a transient state, documented in the automation backlog with a planned
-deadline.
-
-**A structuring change to the OS goes through an ADR.** Adding a document format, a
-playbook, a law to the kernel, or changing the review budget are structuring decisions.
+The kernel and the playbooks are the framework's: a project does not edit them, it says what does not
+work (`nstack feedback`, `INSTALL.md`, *When the framework is wrong*).
 
 **The signals that should trigger a revision of the OS:**
 

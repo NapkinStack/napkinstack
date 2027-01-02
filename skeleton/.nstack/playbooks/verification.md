@@ -126,7 +126,8 @@ You verify on someone's machine, beside work that goes on. Leave it as you found
    earlier confirmation; at criticality
    `critical`, every scenario is run again (`.nstack/handbook/05-workflow.md` §7). At a landing
    turn, the landing attest has already run the automated ones at the head, or kept them: re-sign on
-   its record, without running them yourself (`05-workflow.md` §4, *Verify at the turn, once*).
+   its record, without running them yourself (`05-workflow.md` §4, *Verify at the turn, once*) —
+   except at `critical`, where a kept run stands in for nothing: run every scenario again there.
 5. **Only then read the diff**, to explain a failure — never to decide a result — and ask one
    question of its tests: **is the entry point a real user calls exercised the way they call
    it?** A suite that always passes what the user never passes is green on a path nobody takes.

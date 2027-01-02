@@ -70,7 +70,8 @@ identically.
 
 ## Accessibility
 
-Not negotiable as soon as there is an interface. Minimum checks:
+Owed from criticality `standard`, as soon as there is an interface (`.nstack/handbook/05-workflow.md` §7).
+Minimum checks:
 
 | Point | Test |
 |---|---|

@@ -173,7 +173,7 @@ The manifest `nstack new-module` writes is the reference for the full format;
 `contracts/MANIFEST.yaml`, written by the first contract, is another. It declares:
 
 - identity and responsibility in one sentence;
-- owner (a team, not an individual);
+- owner (a team or a person);
 - lifecycle status;
 - criticality level — it determines the level of governance required;
 - contracts provided;

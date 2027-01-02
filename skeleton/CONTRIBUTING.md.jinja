@@ -4,8 +4,8 @@
 
 You have no access to the repository: work from a fork, and you need not join first.
 
-1. Read the current cycle (`docs/project/cycles/`) and take a **ready** deliverable.
-2. Open the pull request from your fork, titled `D<n> — …`, with `Deliverable: D<n>`; the change delivers that deliverable and nothing else.
+1. Read the current cycle (`docs/project/cycles/`) and take a **ready** deliverable — or work no cycle plans: an incident, a defect, a flaky test, a trivial fix.
+2. Open the pull request from your fork, titled `D<n> — …`, with `Deliverable: D<n>`; the change delivers that deliverable and nothing else. For work no cycle plans, write `Out of cycle: <reason>` instead, and a member adds the `out-of-cycle` label.
 3. Write the test sheet's scenarios from its acceptance criteria. Leave Result and Evidence to a verifier who is not you: a member verifies.
 {% if forge == "github" %}4. The first run of your fork's workflows waits for a maintainer's approval: do not push again to retry.
 {% else %}4. No CI is shipped on this forge: a member runs the checks on your change and records them (`nstack attest`).
@@ -59,7 +59,7 @@ Once per person, before a first deliverable. Each step says where it is said in 
 ## Before you start
 
 1. Pick a **ready** deliverable of the current cycle (`docs/project/cycles/`) and **take it**:
-   `nstack claim D<n> --person @you --session <its session>` — or, for an incident or a production defect, an issue and a pull request labelled
+   `nstack claim D<n> --person @you --session <its session>` — or, for work no cycle plans — an incident, a defect, a flaky test, a trivial fix —, an issue and a pull request labelled
    `out-of-cycle` with `Out of cycle: <reason>`; a debt is an issue a later cycle frames. A project
    with no accepted charter has no cycle yet: pick the work, the other rules apply
    (`.nstack/handbook/project.md`).
@@ -154,7 +154,7 @@ The template applies the Definition of Done. Three things not to skate over:
 |---|---|---|
 | `cross-module` | A PR touching several modules, with a justification | Allowed, counted |
 | `over-budget` | Generation, mechanical migration, mass rename | Allowed, counted |
-| `out-of-cycle` | An incident, a production defect, with "Out of cycle: <reason>" | Allowed, counted |
+| `out-of-cycle` | Work no cycle plans — an incident, a defect, a flaky test, a trivial fix —, with "Out of cycle: <reason>" | Allowed, counted |
 
 Exceptions are **visible**, never silent. Their rate is a health indicator for the
 boundaries.
