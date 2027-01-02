@@ -113,3 +113,14 @@ def test_plan_no_longer_speaks_of_the_discovery_once_a_charter_is_written(tmp_pa
     (tmp_path / "docs" / "project" / "discovery.md").write_text(TEMPLATE.replace("proposed", "go"), encoding="utf-8")
     plan.run(tmp_path)
     assert "discovery.md, decision" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("decision", ["proposed", "clarify"])
+def test_plan_still_says_a_discovery_with_no_go_when_its_charter_is_only_proposed(tmp_path, capsys, decision):
+    """Accepting that charter would be refused (C7): the discovery comes first."""
+    framed(tmp_path)
+    charter = tmp_path / "docs" / "project" / "charter.md"
+    charter.write_text(charter.read_text(encoding="utf-8").replace("status: accepted", "status: proposed"), encoding="utf-8")
+    (tmp_path / "docs" / "project" / "discovery.md").write_text(TEMPLATE.replace("proposed", decision), encoding="utf-8")
+    plan.run(tmp_path)
+    assert f"decision {decision} — open" in capsys.readouterr().out
