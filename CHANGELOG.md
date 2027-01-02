@@ -40,9 +40,9 @@ A minor: a green project can turn red in one case, a `.claude/CLAUDE.md` that ho
 - The handbook says where GitHub Copilot, Cline, Junie and Antigravity stop short of reading every `AGENTS.md`, by their vendors' documentation (`04-ai-context.md` §3), and gives L11's line for `.claude/` (`RULES.md`).
 - The `agents` question names `opencode`.
 
-**Migration.** Nothing to do without a `.claude/CLAUDE.md`, at the root or in a module. A `CLAUDE.md` beside its `AGENTS.md` keeps the line `@AGENTS.md`.
+**Migration.** Only a project with a file `.claude/CLAUDE.md`, at its root or in a module, has something to check. If that file holds the line `@AGENTS.md`, replace the line by `@../AGENTS.md`. `nstack update` does not do it: the file is yours. Everyone else has nothing to do; a `CLAUDE.md` beside its `AGENTS.md` keeps `@AGENTS.md`.
 
-With a `.claude/CLAUDE.md` that holds `@AGENTS.md`, replace that line by `@../AGENTS.md`. The update does not do it: the file is yours, and it is left as it is. Until the line is changed, `nstack doctor` is red, and Claude Code reads that file without the project's `AGENTS.md`, as it did before this version.
+If you change nothing, `nstack doctor` is red; no commit and no CI check shipped by nstack depends on it. Claude Code goes on as before: unless another file imports `AGENTS.md`, it works without your project's rules.
 
 ## v0.58.0 — 2027-01-02
 
