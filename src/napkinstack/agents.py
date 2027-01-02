@@ -36,6 +36,7 @@ TOOLS: dict[str, Tool] = {
     "kiro": Tool(OPEN),
     "junie": Tool(OPEN),
     "antigravity": Tool(OPEN),  # replaced Gemini CLI on unpaid tiers (2026-06-18); reads AGENTS.md
+    "opencode": Tool(OPEN),
     "gemini-cli": Tool(OPEN, ".gemini/settings.json"),  # reads GEMINI.md unless context.fileName says more
     "aider": Tool(OPEN, ".aider.conf.yml"),  # reads no context file unless `read:` names one
 }

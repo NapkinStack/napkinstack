@@ -79,12 +79,23 @@ Discovery (`discovery.md`) or framing (`framing.md`) is loaded only when the tas
 kernel's table; `nstack plan` names the stage the project is in.
 
 **Which tools read `AGENTS.md`.** Every file above named `AGENTS.md` reaches the agent only if its
-tool reads it. Codex, Cursor, GitHub Copilot, Windsurf, Cline, Kiro, Junie and Antigravity read it
-by default; Claude Code from v2.1.281, unless a `CLAUDE.md`, `.claude/CLAUDE.md` or
-`CLAUDE.local.md` is found first — that file then holds the line `@AGENTS.md`. Gemini CLI and
+tool reads it. Codex, Cursor, GitHub Copilot, Windsurf (now Devin Desktop), Cline, Kiro, Junie,
+Antigravity and OpenCode read it by default; Claude Code from v2.1.281, unless a `CLAUDE.md`,
+`.claude/CLAUDE.md` or `CLAUDE.local.md` is found first — that file then holds the line
+`@AGENTS.md`, or `@../AGENTS.md` from `.claude/`: the path is read from the file's folder. Gemini CLI and
 Aider read it through an adapter, which the project writes only when the team declares them: the
 `agents` answer, changed with `nstack config agents "<list>"`. `nstack doctor` checks each way in
 (L11); the skills go only to the folders the declared tools read, to both while none is declared.
+
+**Where a tool stops short**, by its vendor's documentation, read on 2027-01-02; nobody here ran it:
+
+- **GitHub Copilot**: the chat on GitHub.com and in Visual Studio, Xcode, Eclipse and the JetBrains
+  editors is not listed as reading `AGENTS.md`; the chat in VS Code, the CLI and the cloud agent are.
+- **Cline and Junie**: no mention of a module's `AGENTS.md`, only of the project's.
+- **Antigravity**: no `AGENTS.md` below the folder it is opened on, even when it edits files there.
+
+There, the agent opens the module's `AGENTS.md` itself, as the kernel asks (§4); in a chat that does
+not read the kernel either, the person gives it the file.
 
 Before exploring, an agent must be able to answer five questions. If one has no answer,
 the problem is the framing, not the context:

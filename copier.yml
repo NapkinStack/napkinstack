@@ -163,4 +163,4 @@ agents:
   default: ""
   help: >-
     The agent tools the team uses, comma-separated — claude-code, codex, cursor, copilot, windsurf, cline,
-    kiro, junie, antigravity, gemini-cli, aider, or another — empty if not decided yet
+    kiro, junie, antigravity, opencode, gemini-cli, aider, or another — empty if not decided yet
