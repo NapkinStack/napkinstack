@@ -10,7 +10,8 @@ import sys
 
 import pytest
 
-from napkinstack import cli, doctor
+from napkinstack import attest, cli, doctor
+from napkinstack.fitness import manifests
 
 ENGINE = [sys.executable, "-c", "import sys; from napkinstack.cli import main; sys.exit(main())"]
 
@@ -69,6 +70,32 @@ def test_an_interruption_and_a_reader_gone_print_no_traceback(monkeypatch, capsy
     done = subprocess.run([*ENGINE, "--help"], stdout=writer, stderr=subprocess.PIPE, text=True)
     os.close(writer)
     assert (done.returncode, done.stderr) == (141, "")
+
+
+def test_a_closed_output_changes_no_verdict(tmp_path):
+    (tmp_path / "modules/web").mkdir(parents=True)
+    (tmp_path / "modules/web/MANIFEST.yaml").write_text("commands: {check: 'true'}\n", encoding="utf-8")
+    done = subprocess.run(["sh", "-c", '"$@" >&-', "sh", *ENGINE, "check", "web", "--root", str(tmp_path)],
+                          stderr=subprocess.PIPE, text=True)
+    assert (done.returncode, done.stderr) == (0, "")
+
+
+def test_attest_reads_a_tracked_file_name_that_is_not_utf_8(tmp_path):
+    try:
+        (tmp_path / os.fsdecode(b"caf\xe9.py")).write_text("x = 1\n", encoding="utf-8")
+    except OSError:
+        pytest.skip("this file system holds UTF-8 names alone")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    assert attest._masked(tmp_path) == []
+
+
+def test_one_module_reached_by_a_link_is_not_two(tmp_path):
+    for name in ("modules/web", "apps"):
+        (tmp_path / name).mkdir(parents=True)
+    (tmp_path / "modules/web/MANIFEST.yaml").write_text("module: {name: web}\n", encoding="utf-8")
+    (tmp_path / "apps/web").symlink_to("../modules/web")
+    assert manifests.doubled(manifests.find_manifests(tmp_path)) == {}
 
 
 def test_a_fault_of_the_engine_s_keeps_its_traceback(tmp_path, monkeypatch):

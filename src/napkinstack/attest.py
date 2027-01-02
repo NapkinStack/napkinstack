@@ -98,7 +98,7 @@ CHECKS: tuple[Check, ...] = (
 
 
 def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=check)
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, errors="surrogateescape", check=check)
 
 
 MARK = 48  # bytes a cut's mark may take: `[… N bytes cut …]` and its newlines

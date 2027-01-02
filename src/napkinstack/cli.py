@@ -524,7 +524,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             return _dispatch(argv)
         finally:  # a reader gone is said here, not by Python as it exits
-            sys.stdout.flush()
+            if sys.stdout is not None:  # a caller may have closed it: `nstack plan >&-`
+                sys.stdout.flush()
     except KeyboardInterrupt:
         print("\nSTOPPED: interrupted.", file=sys.stderr)
         return 130

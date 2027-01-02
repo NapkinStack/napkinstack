@@ -100,7 +100,8 @@ def doubled(found: list[Path]) -> dict[str, list[Path]]:
     named: dict[str, list[Path]] = {}
     for manifest in found:
         named.setdefault(manifest.parent.name, []).append(manifest.parent)
-    return {name: folders for name, folders in named.items() if len(folders) > 1}
+    # One folder reached by two paths, a symbolic link, is one module.
+    return {name: folders for name, folders in named.items() if len({folder.resolve() for folder in folders}) > 1}
 
 
 def find_orphans(root: Path) -> list[Path]:
