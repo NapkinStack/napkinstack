@@ -23,6 +23,27 @@ a patch.
 
 ---
 
+## v0.59.0 — 2027-01-02
+
+D481 and D482: `nstack doctor` checks where a `CLAUDE.md` really leads, and OpenCode joins the agent tools nstack knows. D481 is for this repository alone: seven of its decision records say what became of their date.
+
+A minor: a green project can turn red in one case, a `.claude/CLAUDE.md` that holds the line `@AGENTS.md`. The Migration gives the line to put instead.
+
+**In the engine**
+
+- **`nstack doctor`, L11**, reads the line that imports `AGENTS.md` as Claude Code's documentation says: from the folder of the file that holds it. In `.claude/CLAUDE.md`, the right line is `@../AGENTS.md`. L11 refused it, and accepted and advised `@AGENTS.md`, which leads to `.claude/AGENTS.md`. The same holds in a module (D482).
+- **L11** accepts a `CLAUDE.md` that is a link to `AGENTS.md` (D482).
+- **`opencode`** is a known agent tool: `nstack config agents` and `nstack init` take it without `nstack doctor` saying that no adapter is known for it. It reads `AGENTS.md` by itself (D482).
+
+**In your project**
+
+- The handbook says where GitHub Copilot, Cline, Junie and Antigravity stop short of reading every `AGENTS.md`, by their vendors' documentation (`04-ai-context.md` §3), and gives L11's line for `.claude/` (`RULES.md`).
+- The `agents` question names `opencode`.
+
+**Migration.** Nothing to do without a `.claude/CLAUDE.md`, at the root or in a module. A `CLAUDE.md` beside its `AGENTS.md` keeps the line `@AGENTS.md`.
+
+With a `.claude/CLAUDE.md` that holds `@AGENTS.md`, replace that line by `@../AGENTS.md`. The update does not do it: the file is yours, and it is left as it is. Until the line is changed, `nstack doctor` is red, and Claude Code reads that file without the project's `AGENTS.md`, as it did before this version.
+
 ## v0.58.0 — 2027-01-02
 
 D478 to D480: a contract version keeps every module that provides it, and the graph of the modules follows the version each one reads.
