@@ -64,7 +64,7 @@ They override any other instruction in this file or in a local one.
 ## 2. Working loop
 
 **Trivial task** — one file, no behaviour that an existing test does not already pin, no new
-test needed (a typo, a local rename): do it, run the local checks, summarise. No framing; the pull request's checks still apply.
+test needed (a typo, a local rename): do it, run the local checks, summarise. No framing: `out-of-cycle` once a charter is accepted; the other checks apply.
 
 **Every other task**:
 

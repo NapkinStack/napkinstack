@@ -1,7 +1,7 @@
 """D316 (#593): downstream, a red `cargo fmt --check` was seen only at attest, after the push and the
 verifier's round: no hook ran the formatter a module declares. A module now declares it as its
 `format` verb, and the pre-commit hook nstack-format runs it on the modules whose files are staged.
-Where nstack, or the module's own tool, is missing, it says so and lets the commit go: CI judges."""
+Where nstack, or the module's own tool, is missing, it says so and lets the commit go: CI, or nstack attest, judges."""
 
 from __future__ import annotations
 

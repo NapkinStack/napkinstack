@@ -908,8 +908,8 @@ def _planned_work(root: Path, reason: str, warn: Callable[[str], None]) -> None:
     elif named:
         warn(f"[K3] 'Out of cycle: {reason}' names {named}, a deliverable of {owners[named].stem}: planned work "
              "comes back by re-framing — the decider adds it to the running cycle "
-             "(.nstack/playbooks/framing.md §4), then nstack deliver records it. Out of cycle is for an "
-             "incident or a production defect.")
+             "(.nstack/playbooks/framing.md §4), then nstack deliver records it. Out of cycle is for "
+             "work no cycle plans.")
 
 
 def delivered(body: str) -> list[str]:

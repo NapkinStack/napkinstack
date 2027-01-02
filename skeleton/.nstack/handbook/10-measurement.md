@@ -78,7 +78,7 @@ degrading quietly — well before incidents go up.
 
 The share of delivery pull requests carrying the `out-of-cycle` label. A dependency bot's update
 (`05-workflow.md` §7) is maintenance, not delivery: counted apart, never in this share. Low: the cycles
-bound the work. Rising: either incidents are rising, or the framing no longer matches what
+bound the work. Rising: either incidents, defects and flaky tests are rising, or the framing no longer matches what
 the team really does — re-frame.
 
 ### Cycles ended by their circuit breaker
@@ -185,8 +185,8 @@ should have left the prompt, and what should have left the product.
 
 ## 6. Improving the OS itself
 
-The kernel and the playbooks are the framework's: a project does not edit them, it says what does not
-work (`nstack feedback`, `INSTALL.md`, *When the framework is wrong*).
+A project may adapt the kernel, a playbook or a check: an ADR says why, and the update merges around it. What is
+wrong for every project is reported instead (`nstack feedback`, `INSTALL.md`, *When the framework is wrong*).
 
 **The signals that should trigger a revision of the OS:**
 

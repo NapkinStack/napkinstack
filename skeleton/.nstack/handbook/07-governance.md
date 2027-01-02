@@ -239,7 +239,7 @@ Criticality is declared in the manifest, so CI knows which checks to apply to wh
 module. It is not decided pull request by pull request, which would trigger the
 discussion at the worst possible moment.
 
-**It is revisable**, in a reviewed change to the manifest that the module's owner approves: a module going to production changes value. Raising it takes
+**It is revisable**, on the decider's word, in a reviewed change to the manifest: a module going to production changes value. Raising it takes
 effect on the next run, with no migration; the checks the new value requires apply to the next
 pull request that changes the module.
 
