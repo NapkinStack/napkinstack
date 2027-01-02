@@ -89,8 +89,8 @@ Aider read it through an adapter, which the project writes only when the team de
 
 **Where a tool stops short**, by its vendor's documentation, read on 2027-01-02; nobody here ran it:
 
-- **GitHub Copilot**: the chat in Visual Studio, Xcode, Eclipse and the JetBrains editors is not
-  listed as reading `AGENTS.md`; the chat in VS Code and the cloud agent are.
+- **GitHub Copilot**: the chat on GitHub.com and in Visual Studio, Xcode, Eclipse and the JetBrains
+  editors is not listed as reading `AGENTS.md`; the chat in VS Code, the CLI and the cloud agent are.
 - **Cline and Junie**: no mention of a module's `AGENTS.md`, only of the project's.
 - **Antigravity**: no `AGENTS.md` below the folder it is opened on, even when it edits files there.
 
