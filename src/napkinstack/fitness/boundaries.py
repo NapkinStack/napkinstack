@@ -306,10 +306,12 @@ def check_contracts(root: Path, modules: dict[str, dict]) -> dict[str, dict[str,
         seen: set[tuple[str, str | None]] = set()
         for relative, lines in read_files(mod):
             prose = comment_lines(Path(relative).suffix, lines)
+            whole = "\n".join(lines)
+            named_here = [found for found in patterns if found[2].search(whole)]  # the others match none of its lines
             for lineno, line in enumerate(lines, 1):
                 if lineno in prose:
                     continue
-                for contract, version, pattern, pieces in patterns:
+                for contract, version, pattern, pieces in named_here:
                     if contract in provides_too and not any(c == contract for c, _ in consumed - own):
                         continue
                     if not pattern.search(line):
@@ -405,6 +407,10 @@ def check_code(root: Path, modules: dict[str, dict]) -> dict[str, set[str]]:
             read, _ = artefact_reads(root, mod, "MANIFEST.yaml", command.replace("\\", "/"))
             unassembled(root, name, mod, read, by_folder, f"{mod['path'].relative_to(root)}/MANIFEST.yaml (commands.{verb})")
         for relative, lines in read_files(mod):
+            # Every pattern below spells the other module's folder or package: a file holding neither names it nowhere.
+            whole = "\n".join(lines)
+            named = {other: found for other, found in others.items()
+                     if other != name and (modules[other]["dirname"] in whole or modules[other]["code_name"] in whole)}
             source = Path(relative).suffix in SOURCE_SUFFIXES
             python = Path(relative).suffix == ".py"
             quoted = Path(relative).suffix in QUOTED_SPECIFIER
@@ -415,9 +421,7 @@ def check_code(root: Path, modules: dict[str, dict]) -> dict[str, set[str]]:
                 # what is left of the line is still B2's.
                 read, text = artefact_reads(root, mod, relative, text)
                 unassembled(root, name, mod, read, by_folder, f"{mod['path'].relative_to(root) / relative}:{lineno}")
-                for other_name, (code_import, reach, block, package) in others.items():
-                    if other_name == name:
-                        continue
+                for other_name, (code_import, reach, block, package) in named.items():
                     via_import = ((imports and (code_import.search(line)
                                                 or (package.search(line) and not quoted
                                                     and not (python and _standard(modules[other_name])))))

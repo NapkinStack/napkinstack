@@ -305,7 +305,8 @@ vouches for them. With no forge at all, nothing refuses a change but the team.
 that works off the forge: the checks still run, where the team works. `nstack attest` runs the
 CI's own checks — one list, bound to the workflows by a test — on a clean head, and records the
 run on the commit in git (`refs/notes/nstack/checks`, pushed with the branch), shown — on GitHub only —
-as `nstack / local checks`, a name no CI job has. Such a change is **attested**, never
+as `nstack / local checks`, a name no CI job has. A remote that does not answer within 60 seconds is
+said, never waited for. Such a change is **attested**, never
 *checked*: the record makes a claim traceable — who ran it, on which commit, with what output
 — not true. Whether a record stands in for the forge's CI is the decider's word, the project's
 answer `checks: attested` in `.copier-answers.yml`, changed in a pull request (`nstack config checks

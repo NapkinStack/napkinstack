@@ -35,6 +35,7 @@ WRITTEN_ELSEWHERE = {
     ("adopt.py", "FAIL [adopt import] "),
     ("adopt.py", "FAIL [adopt check] modules/"),
     ("attest.py", "FAIL [attest] "),
+    ("cli.py", "FAIL [] "),
     ("hold.py", "FAIL [hold] "),
     ("hold.py", "FAIL [deliver] "),
     ("hold.py", "FAIL [deliver] : "),

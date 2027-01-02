@@ -33,7 +33,6 @@ READ = (".log", ".jsonl")
 KEPT = ("output.txt", "audit.json", ".running")
 WIDTH = 64 * 1024  # a line read up to its first 64 KiB
 DRAIN = 2.0  # seconds a pipe is drained after the command exits
-STRICT = {"high", "critical"}  # where an undeclared warning fails
 NOT_RUN = 77  # the run's own "not run here", as Automake and Meson read a test's exit code
 SHOWN = 10
 FLAKY = "flaky.txt"  # one test name per line: those the module's runner passed only on their retry (PDR-0029 §3)

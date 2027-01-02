@@ -36,7 +36,7 @@ SOURCE = f"https://github.com/{REPOSITORY}.git"
 ANSWERS = ".copier-answers.yml"
 DOWNGRADE = re.compile(r"You are downgrading from (\S+) to (\S+)\.")
 # The forms of a GitHub source Copier records, from which a release page can be named.
-GITHUB = re.compile(r"^(?:https://github\.com/|git@github\.com:|gh:)(?P<repo>[^/]+/[^/]+?)(?:\.git)?/?$")
+GITHUB = re.compile(r"^(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:|gh:)(?P<repo>[^/]+/[^/]+?)(?:\.git)?/?$")
 
 
 # The former address as Copier takes it, on github.com alone: a mirror, or another host, is the project's choice.
@@ -351,6 +351,9 @@ def init(destination: Path, answers: dict[str, str | None], source: str, ref: st
     from napkinstack.doctor import CHECKLIST, unasked
 
     destination = destination.resolve()
+    if shutil.which("git") is None:  # before anything is written
+        print("FAIL [init] git is not installed, or not on the PATH.\n      Action: install it, then run again.")
+        return 1
     if destination.exists() and not destination.is_dir():
         print(f"FAIL [init] {destination} is a file, not a folder: nstack init creates a new "
               "project.\n      Action: pick a folder that is missing or empty.")
@@ -773,9 +776,6 @@ def _readdress(root: Path) -> tuple[list[str], list[str]]:
 
 
 def update(root: Path, ref: str, session: str | None = None) -> int:
-    import copier
-    from copier.errors import CopierError
-
     if not (root / ANSWERS).is_file():
         print(f"FAIL [update] {ANSWERS} not found in {root}: this folder is not a project "
               "created by nstack init.\n      Action: run the command at the project root, "
@@ -809,6 +809,32 @@ def update(root: Path, ref: str, session: str | None = None) -> int:
               f"carry its commits.\n      {_start_from(default, 'nstack update')}")
         return 1
     base = _git(root, "rev-parse", "HEAD").stdout.strip()
+    start = _git(root, "branch", "--show-current").stdout.strip()
+    try:
+        return _lay_update(root, ref, session, base, branch, previous, recorded)
+    except KeyboardInterrupt:
+        # The tree was clean (`_held`), so what stands there is this run's: undone, the branch it made too.
+        if _git(root, "log", "-1", "--format=%H", branch).stdout.strip() in ("", base):
+            _undo(root, base)
+            _git(root, *(["switch", "--quiet", start] if start else ["switch", "--quiet", "--detach", base]))
+            _git(root, "branch", "--quiet", "-D", branch)
+            if (_git(root, "rev-parse", "HEAD").stdout.strip() == base and not _git(root, "status", "--porcelain").stdout
+                    and _git(root, "branch", "--show-current").stdout.strip() == start
+                    and _git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode):
+                print(f"STOPPED [update] Interrupted: the project is back at {base[:12]}, as before the run.")
+            else:  # a git stopped halfway leaves its lock, and every git after it refuses
+                print("STOPPED [update] Interrupted, and git could not put the project back: part of the update is "
+                      "still there.\n      Action: if no other git runs here, remove the .lock files git names; "
+                      f"then {_way_back(root, start, base)}; then git branch -D {branch}")
+        else:
+            print(f"STOPPED [update] Interrupted, the update already committed on {branch}.")
+        raise
+
+
+def _lay_update(root: Path, ref: str, session: str | None, base: str, branch: str, previous: str, recorded: str) -> int:
+    """The update itself, from a clean tree at `base`: merged, then committed on its branch."""
+    from copier.errors import CopierError
+
     try:
         _merge(dst_path=root, vcs_ref=ref, overwrite=True, skip_answered=True, defaults=True,
                conflict="inline", quiet=True, unsafe=False)
@@ -1085,7 +1111,6 @@ def change_forge(root: Path, new: str, github_repo: str | None = None, repositor
     copy with the forge its files were written for and the new one with `new`; the ownership file
     and the pull request form are carried as the framework's moves are. On a branch, for review;
     a conflict is never committed."""
-    import copier
     from copier.errors import CopierError
 
     if not (root / ANSWERS).is_file():

@@ -21,7 +21,7 @@ import yaml
 
 from napkinstack import assurance
 from napkinstack.project import answer, forge, organisation_owner, ownership
-from napkinstack.fitness.manifests import (changed_files, contract_entries, find_manifests,
+from napkinstack.fitness.manifests import (changed_files, contract_entries, doubled, find_manifests,
                                            module_content)
 
 TEMPLATE = Path(__file__).resolve().parent / "templates" / "module"
@@ -383,17 +383,31 @@ def run_verb(root: Path, verb: str, name: str | None, arguments: list[str] | Non
     if not targets:
         print(f"No module in {root}: nothing to run.")
         return 0
+    twice = {one: folders for one, folders in doubled(find_manifests(root)).items() if one in targets}
+    for one, folders in twice.items():
+        print(f"FAIL [{verb}] several modules are named '{one}': {', '.join(str(each.relative_to(root)) for each in folders)}. "
+              "Only one of them would run.\n      Action: rename the folder of all but one, or remove the link that doubles it.")
+    if twice:
+        return 1
     for target in targets:
         if not module_content(known[target]):
             print(f"-> {target}: holds only its description, nothing to {verb} yet.")
             continue
         manifest = known[target] / "MANIFEST.yaml"
         try:
-            commands = (yaml.safe_load(manifest.read_text(encoding="utf-8")) or {}).get("commands") or {}
-        except yaml.YAMLError as error:
+            data = yaml.safe_load(manifest.read_text(encoding="utf-8")) or {}
+            commands = (data.get("commands") or {}) if isinstance(data, dict) else None
+        except (yaml.YAMLError, UnicodeDecodeError) as error:
             print(f"FAIL [{verb}] {manifest} unreadable: {error}\n      Action: nstack manifests.")
             return 1
+        if not isinstance(commands, dict):
+            print(f"FAIL [{verb}] {manifest}: commands is no mapping of verbs.\n      Action: nstack manifests.")
+            return 1
         command = commands.get(verb)
+        if command is not None and not isinstance(command, str):
+            print(f"FAIL [{verb}] module '{target}': commands.{verb} is not text, but {type(command).__name__}: it "
+                  f"would not run as written.\n      Action: write one command, quoted, in {manifest}.")
+            return 1
         if not command:
             if verb in OPTIONAL or (verb in ALL_ONLY and name is None):
                 print(f"-> {target}: {verb} not declared, {OPTIONAL.get(verb) or ALL_ONLY[verb]}.")
