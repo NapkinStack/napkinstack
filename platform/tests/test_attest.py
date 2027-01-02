@@ -2027,4 +2027,7 @@ def test_attest_outside_a_git_repository_is_refused_in_words(tmp_path, monkeypat
     """D483: a traceback, CalledProcessError."""
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert attest.run(tmp_path, "main", None, None) == 1
-    assert "is in no git repository" in capsys.readouterr().out
+    assert "FAIL [attest] no commit at" in capsys.readouterr().out
+    git(tmp_path, "init", "-q")  # a repository with no commit yet
+    assert attest.run(tmp_path, "main", None, None) == 1
+    assert "commit first" in capsys.readouterr().out

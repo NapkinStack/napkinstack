@@ -105,8 +105,11 @@ def test_plan_says_where_an_open_discovery_stands(tmp_path, capsys, decision, sa
     assert said in capsys.readouterr().out
 
 
-def test_plan_no_longer_speaks_of_the_discovery_once_the_charter_is_accepted(tmp_path, capsys):
+@pytest.mark.parametrize("status", ["accepted", "proposed"])
+def test_plan_no_longer_speaks_of_the_discovery_once_a_charter_is_written(tmp_path, capsys, status):
     framed(tmp_path)
+    charter = tmp_path / "docs" / "project" / "charter.md"
+    charter.write_text(charter.read_text(encoding="utf-8").replace("status: accepted", f"status: {status}"), encoding="utf-8")
     (tmp_path / "docs" / "project" / "discovery.md").write_text(TEMPLATE.replace("proposed", "go"), encoding="utf-8")
     plan.run(tmp_path)
     assert "discovery.md, decision" not in capsys.readouterr().out

@@ -71,7 +71,7 @@ FRONT_PAGE_FORM = (
 MODULE_MAP = Path("modules") / "README.md"
 MODULE_MAP_FORM = "<A diagram of this project's modules and the contracts between them, with its legend.>"
 DECISIONS = {"proposed", "go", "clarify", "kill"}
-DISCOVERY_NEXT = {  # until the charter is accepted: what the discovery waits for
+DISCOVERY_NEXT = {  # until a charter is written: what the discovery waits for
     "proposed": "open: continue it with your agent (.nstack/playbooks/discovery.md)",
     "clarify": "open: one more round with your agent (.nstack/playbooks/discovery.md)",
     "go": "the charter comes next (.nstack/playbooks/framing.md)",
@@ -950,7 +950,7 @@ def run(root: Path) -> int:
     _check_quarantine(root, cycles, fail)
 
     print(f"Plan: charter {'present' if charter.is_file() else 'absent'}, {len(cycles)} cycle(s).")
-    if not accepted_charter and decision in DISCOVERY_NEXT:
+    if not charter.is_file() and decision in DISCOVERY_NEXT:
         print(f"Plan: {DISCOVERY}, decision {decision} — {DISCOVERY_NEXT[decision]}.")
     if len(accepted) == 1 and accepted_charter:
         print(progress(root))
