@@ -11,7 +11,7 @@
 # What nstack records beside the code — a hold's event (claim, unclaim, deliver) on
 # refs/heads/nstack/hold/…, an attested record in refs/notes/nstack/… — moves no file of the
 # project: a red default branch never stops it being recorded (#427). Every other hook still
-# runs on it, and CI judges every pull request.
+# runs on it, and CI, or nstack attest, judges every pull request.
 # In an agent's session (nstack agent run), nothing is pushed under another identity than the
 # agent's own (#456): a commit git made up from the machine would publish its user and host name.
 # Read: every commit of the ref pushed, the local branches and the tags that the remote does not hold
@@ -166,14 +166,14 @@ if [ -n "$UNREAD" ]; then
   exit 1
 fi
 
-command -v nstack >/dev/null 2>&1 || { echo "nstack is not installed: CI judges"; exit 0; }
+command -v nstack >/dev/null 2>&1 || { echo "nstack is not installed: CI, or nstack attest, judges"; exit 0; }
 
 # The commit pushed is judged, never the working tree: a fault left uncommitted refuses no clean
 # commit, a fix left uncommitted lets no faulty one through, and a branch pushed from another one
 # checked out is judged as itself. A clean tree at that commit is judged in place; any other, through
 # a detached worktree of the commit in the clone's own git folder, made with the project's hooks off
 # and removed when the script ends or is stopped. Where git cannot make it (an agent tool's sandbox
-# keeps .git/worktrees read-only), the files here are judged and the script says so: CI judges the
+# keeps .git/worktrees read-only), the files here are judged and the script says so: CI, or nstack attest, judges the
 # commit. Outside git, the folder is judged. A commit's hooks are handed the index being committed:
 # kept, the checkout made apart would be written over what a person staged.
 unset GIT_INDEX_FILE
@@ -192,7 +192,7 @@ if [ -n "$PUSHED_COMMIT" ] && { [ "$PUSHED_COMMIT" != "$(git rev-parse --verify 
     echo "Judged: the commit pushed, $(git rev-parse --short "$PUSHED_COMMIT"), not the working tree."
   else
     echo "Judged: the files here, not the commit pushed, $(git rev-parse --short "$PUSHED_COMMIT"): git could not"
-    echo "        check it out apart, as in an agent tool's sandbox. CI judges the commit."
+    echo "        check it out apart, as in an agent tool's sandbox. CI, or nstack attest, judges the commit."
   fi
 fi
 

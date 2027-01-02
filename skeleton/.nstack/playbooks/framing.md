@@ -200,7 +200,7 @@ from then on the plan check refuses an accepted charter over a form left as it c
   `D<n> (a) —`, one letter, `D<n> (1/2) —`, `(D<n> 2)`), or a `Deliverable: D<n>` line — the id alone; a scope before the id (`shell D<n>:`) is not read, and such a merge is named with `nstack deliver D<n> --merged <commit>`; one merged before the cycle started — on its start day, before the commit that accepted it (`.nstack/handbook/project.md`) — is carried over, and its criteria
   are then answered only by what the cycle file names for it, such as the issue holding a person's answer. `out-of-cycle` is not its path, and its hold ended
   with the closed cycle (`nstack unclaim` says so).
-- **An urgent fix** outside the cycle — an incident, a production defect — goes in a pull
+- **Work no cycle plans** — an incident, a defect, a flaky test, a trivial fix — goes in a pull
   request with the `out-of-cycle` label and the line `Out of cycle: <reason>`.
 - **A deliverable's state** is written in the cycle file at framing (`proposed`, then `ready`:
   testable criteria, set by the framer, confirmed when the decider accepts the cycle), on a

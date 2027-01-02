@@ -592,7 +592,7 @@ def test_a_coordinator_opens_a_verifier_only_through_its_fixed_command() -> None
     assert "a verifier's or a reviewer's: `coordination.md`" in " ".join(
         (SKELETON / "playbooks/pause-and-resume.md").read_text(encoding="utf-8").split())
     governance = " ".join((SKELETON / "handbook/07-governance.md").read_text(encoding="utf-8").split())
-    assert "**On one OS user, independence holds by restraint.**" in governance
+    assert "**On one operating-system user, independence holds by restraint.**" in governance
     assert "runs under another OS user or on another machine" in governance
 
 

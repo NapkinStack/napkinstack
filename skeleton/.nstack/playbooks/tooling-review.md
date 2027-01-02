@@ -103,7 +103,7 @@ Nothing runs on a timer: a market survey is not a fact a check can compute.
 
 - A review is one session and one proposal. A replay reads the last decisions first and proposes
   only what changed since.
-- A tool's name is written in the tooling profile and the decision records alone — never in the
+- A tool chosen is written in the tooling profile and the decision records alone — never in the
   kernel, a playbook or the project's rules (`.nstack/tooling-profile.md`).
 - You never install, enable, configure or start a tool, even one the decider chose: you give the
   person the gesture, from the tool's own documentation.

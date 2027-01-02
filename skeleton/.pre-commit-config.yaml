@@ -1,5 +1,5 @@
 # Repository hooks: immediate feedback before every commit.
-# Bypassable (--no-verify), therefore never a guarantee: CI runs the same
+# Bypassable (--no-verify), therefore never a guarantee: on GitHub, CI runs the same
 # configuration (the "Hooks and secrets" job). Install with: pre-commit install
 #
 # Updates: Dependabot on GitHub (.github/dependabot.yml), by hand elsewhere; off GitHub the
@@ -133,7 +133,7 @@ repos:
       # not after a round trip. The commit pushed is judged, not the files left uncommitted
       # beside it. The skills are left to CI: what they are generated from is
       # the engine's version, which a contributor's may not be. Where nstack is not
-      # installed, it says so and lets the push go: CI still judges. An engine behind the
+      # installed, it says so and lets the push go: CI, or nstack attest, judges. An engine behind the
       # project's version is refused, never trusted: .nstack/fitness-before-push.sh.
       - id: nstack-fitness
         name: NapkinStack fitness functions (manifests, boundaries, plan, hygiene)

@@ -73,7 +73,7 @@ An agent speaking to a person uses these words, and explains one the first time 
 | **Fitness function** | An automated check that fails when the architecture drifts — a forbidden dependency, a boundary crossed | `nstack fitness`; families M, B, S, C, H | "B2 refused a read into another module's folder." |
 | **Review budget** | The most a pull request may change — lines, files — so that a person can review it | `nstack pr-scope`; rule P2 | "412 lines of 400: over budget." |
 | **verified** | The label that starts the sheet check again by hand, where posting the signed sheet did not (a review from a fork) | A pull request's labels | "The run was still going: `verified` added, the check runs again." |
-| **cross-module · over-budget · out-of-cycle** | The labels that allow an exception — several modules, a large change, work outside the cycle — each with its reason, and counted | A pull request's labels | "out-of-cycle: a production incident." |
+| **cross-module · over-budget · out-of-cycle** | The labels that allow an exception — several modules, a large change, work no cycle plans — each with its reason, and counted | A pull request's labels | "out-of-cycle: a production incident." |
 | **Forge** | Where the project's changes are merged: GitHub, GitLab, Forgejo, Gitea, another, or none. Off GitHub no setting is read and no CI is shipped: the checks are attested, the repository said unguarded | `forge` in `.copier-answers.yml`, changed by `nstack update --forge` | "On GitLab: the checks attested, the repository unguarded." |
 | **Guarded · unguarded** | Whether the forge can refuse a merge that breaks the rules; on some plans nothing can | `nstack doctor` | "Private on a free plan: unguarded." |
 | **Checked · attested** | A change's checks ran on the forge's CI, or on a workstation and were recorded on the commit | `Checks :` in `pr-check`; `nstack attest` | "Attested on a workstation, 5 of 5." |
@@ -93,6 +93,7 @@ An agent speaking to a person uses these words, and explains one the first time 
 | **Handbook** | The framework's manual, kept in the project | `.nstack/handbook/` | "07-governance.md says when the forge cannot guard." |
 | **Form** | A blank page to copy and fill — a charter, a cycle, an ADR | `.nstack/forms/` | "The cycle form, copied at framing." |
 | **Seat** | A file whose content is the project's own; an update never writes into it | `README.md`, the decision indexes | "The README is a seat: the update leaves it." |
+| **The OS** | This framework as a project runs it: the kernel, the playbooks, the handbook and the checks | The handbook | "The OS prescribes no tool." |
 | **Skeleton** | The framework's files a project receives and owns — kernel, playbooks, handbook, CI, hooks, forms | `nstack init`, `nstack update` | "The update merged the skeleton's new handbook page." |
 | **Engine** | The versioned tool that creates and updates projects and runs the checks | `nstack`, its version on every judging run | "nstack 0.10.0." |
 | **Answers** | The project's choices recorded at creation, with the framework's version; the decider's settings among them, listed and changed by `nstack config` | `.copier-answers.yml` | "checks: forge." |

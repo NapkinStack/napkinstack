@@ -91,8 +91,6 @@ knowing it.>
 
 > Fill this in only when the feature is genuinely complex: many actors, a state machine,
 > a permission matrix. Otherwise, delete this section.
->
-> It replaces the old FDR format (`.nstack/handbook/06-decisions.md` §4).
 
 **Actors:**
 **States and transitions:**

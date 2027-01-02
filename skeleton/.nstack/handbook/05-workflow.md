@@ -261,7 +261,7 @@ the turn, the head the forge will merge is verified, so that its evidence is not
    says which, *run in full* or *kept from* an earlier run; the sheet's check fails only because
    the signature names the earlier head;
 3. where a sheet is owed, the verifier **re-signs** on the landing attest's record, kept or fresh, running nothing
-   again: the rows follow this page's §7 for a new commit, with the landing head as the head, and
+   again — except at `critical`, where every scenario is run again here (§7): the rows follow this page's §7 for a new commit, with the landing head as the head, and
    mutants only on what moved since the signed commit (`verification.md`, *Mutants*);
 4. where a sheet is owed, `nstack attest` again, to read the signed sheet into the record — a
    re-read: on the same head, base and engine, by the same person, the steps that read only the tree are kept from

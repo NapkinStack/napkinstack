@@ -69,7 +69,7 @@ preserving them.
 │   ├── tooling-profile.md        Capabilities → the tools of the moment
 │   └── handbook/                 ← this handbook
 │       ├── README.md             you are here
-│       ├── INSTALL.md            The foundation's manual: install, forge settings, updates; *The commands*: every `nstack` verb
+│       ├── INSTALL.md            The foundation's manual: install, forge settings, updates; *The commands*: the everyday ones
 │       ├── RULES.md              Every code a check prints, and where its reason is written
 │       ├── commands.md           Every command: what for, when, an example — generated from nstack's help
 │       ├── project.md            What docs/project/ holds, and the two stages of a project

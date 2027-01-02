@@ -908,8 +908,8 @@ def _planned_work(root: Path, reason: str, warn: Callable[[str], None]) -> None:
     elif named:
         warn(f"[K3] 'Out of cycle: {reason}' names {named}, a deliverable of {owners[named].stem}: planned work "
              "comes back by re-framing — the decider adds it to the running cycle "
-             "(.nstack/playbooks/framing.md §4), then nstack deliver records it. Out of cycle is for an "
-             "incident or a production defect.")
+             "(.nstack/playbooks/framing.md §4), then nstack deliver records it. Out of cycle is for "
+             "work no cycle plans.")
 
 
 def delivered(body: str) -> list[str]:
@@ -940,7 +940,7 @@ def check_cycle(root: Path, body: str, labels: set[str], today: datetime.date, f
     if LABEL in labels:
         if not JUSTIFICATION.search(body):
             fail("K4", f"label {LABEL} without its justification.\n      Action: add "
-                       "\"Out of cycle: <reason>\" to the description — an incident, a production defect.")
+                       "\"Out of cycle: <reason>\" to the description — an incident, a defect, a flaky test, a trivial fix.")
         else:
             _planned_work(root, JUSTIFICATION.search(body)[1], warn)
         return

@@ -272,19 +272,10 @@ state **before** deciding. Never rely on a memory.
 
 ## 8. Making the gate deterministic
 
-Otherwise it stays a pious wish — and the OS falls back into exactly the flaw it
-denounces: a rule that is only text produces no behaviour.
-
-| Mechanism | Expected check |
-|---|---|
-| A mandatory **Prior art** section in ADRs and PDRs, with ≥ 2 named references and the convention identified | Section or reference missing → red |
-| A mandatory **Deviation** section as soon as the decision departs from the convention, with the user value and the observation criterion | A decision marked "deviation" without the section → red |
-| Every new dependency declares **adoption and exit strategy** in the manifest | Undeclared dependency → red |
-| `BUILD` decisions: a **dated success criterion** is mandatory | No date → red |
-| A deadline passed without review | A CI warning at each cycle's closure (C10) |
-
-As long as one of these checks is not automated, it happens in review and sits in the
-automation backlog (`07-governance.md` §9): writing "red" is not enough to make it true.
+One part is a check: a deadline passed without review is warned of at each cycle's closure (C10).
+The rest — prior art, the deviation and its user value, a dependency's exit strategy, the dated
+criterion of a `BUILD` — is read in review, and sits in the automation backlog
+(`07-governance.md` §9).
 
 Short formulation, for the kernel:
 

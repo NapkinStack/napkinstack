@@ -117,7 +117,7 @@ def test_a_project_without_answers_is_judged_without_noise(tmp_path):
 
 def test_a_workstation_without_nstack_lets_ci_judge(tmp_path):
     result, checks = _push(tmp_path, None, "v0.30.0")
-    assert result.returncode == 0 and "CI judges" in result.stdout, result.stdout + result.stderr
+    assert result.returncode == 0 and "CI, or nstack attest, judges" in result.stdout, result.stdout + result.stderr
 
 
 @pytest.mark.parametrize("branch, judged", [
@@ -763,7 +763,7 @@ def test_where_git_makes_no_worktree_the_files_here_are_judged_and_the_hook_says
     result = _pushing(project, env)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Judged: the files here, not the commit pushed" in result.stdout, result.stdout
-    assert "CI judges the commit" in result.stdout and "Judged: the commit pushed" not in result.stdout
+    assert "CI, or nstack attest, judges the commit" in result.stdout and "Judged: the commit pushed" not in result.stdout
     assert (tmp_path / "checks").read_text(encoding="utf-8").split()[1] == "."
     assert (project / "draft").exists() and (project / ".git" / "HEAD").exists(), "the clone is left as it was"
     assert _left(project) == []

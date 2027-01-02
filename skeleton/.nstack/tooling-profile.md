@@ -4,7 +4,7 @@
 > The OS declares **capabilities**; this file maps them onto the tools of the moment.
 > Changing tool must never force a change to the kernel or the playbooks.
 >
-> This file is the only place the kernel and the playbooks take a tool's name from.
+> The tools chosen are written here; one a playbook names is an example, never a choice.
 
 | Capability | What it is for | Tool chosen | Decision |
 |---|---|---|---|
