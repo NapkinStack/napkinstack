@@ -251,6 +251,11 @@ evidence module by module over twenty pull requests. It says the verifier finds;
 yet say it finds everything a human would, and the six rounds were the framework's cost as much
 as the verifier's merit — PDR-0011 is the answer to that half.
 
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion as a whole: the pilot's measure of 2026-09-24, above, covers its verifiers, not the
+approver's 15 minutes. The decision stays as it is used, on the decider's word: neither confirmed nor
+refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+
 ---
 
 ## Removal condition

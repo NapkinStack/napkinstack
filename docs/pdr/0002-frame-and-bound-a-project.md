@@ -319,6 +319,10 @@ If the criterion is not met: adjust the procedure when the framing takes too lon
 the cycle's rules when the bounds block legitimate work; supersede if the pilot shows that
 cycles do not bound the work.
 
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
+refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+
 ---
 
 ## Clarification of 2026-09-16 — delivery work
@@ -475,6 +479,10 @@ go, the framing (§3 and §4 above) writes the charter and the first cycle from
 > decision within two working sessions, and the challenge changes at least one thing the
 > charter or the first cycle would otherwise have contained** — a no-go, a risk turned into
 > a spike, a scope cut — observed before **2026-12-31**.
+
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
+refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
 
 > The challenger stage will be removed if **it changes nothing in the pilot's charter or
 > first cycle**, and the whole discovery if the pilot's decider judges it slower than

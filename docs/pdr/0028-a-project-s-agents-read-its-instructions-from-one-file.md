@@ -132,6 +132,15 @@ How it is observed: one session per tool on the rehearsal project, its answers i
 If the criterion is not met: the adapters are removed, the answer stays as information, and the
 handbook says which tools read `AGENTS.md`.
 
+**Changed 2027-01-02 (D481), on the decider's word.** The three sessions are not run: not every tool is at
+hand. In their place, each vendor's own documentation, read again on 2027-01-02, and what users report
+(`nstack feedback`). So a tool nobody here ran is *compatible by its documentation*, never *tested*. That reading:
+- one source, its nested files and both adapters, Gemini CLI's and Aider's, still stand;
+- OpenCode reads `AGENTS.md` natively and is missing from the table above;
+- the table says too much for some: Cline reads the root file only, Junie documents no nested file, and
+  Copilot's page does not list Visual Studio, Xcode, Eclipse, nor the chat of the JetBrains editors;
+- Windsurf is now Devin Desktop.
+
 ## Removal condition
 
 An adapter is removed when its tool reads `AGENTS.md` by default in every version the tooling

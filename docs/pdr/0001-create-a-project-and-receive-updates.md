@@ -223,6 +223,10 @@ confirmed. The update pull request then fails `pr-check` T1 — the new version 
 update. Settled in v0.3.1: a v0.2.0 project updated to v0.3.1, both published, opens an
 update pull request that passes `pr-check` with no label and no sheet.
 
+**Passed without a reading, 2027-01-02 (D481).** The date went by and nobody compared the facts with
+this criterion. The decision stays as it is used, on the decider's word: neither confirmed nor
+refuted. What brings it back is a user's report that contradicts it (`nstack feedback`).
+
 ---
 
 ## Clarification of 2026-09-15 — private repositories
