@@ -29,7 +29,7 @@ def test_the_answer_is_read_lower_case_trimmed_once_each_in_the_order_given(said
 
 def test_the_known_tools_are_held_once_and_two_need_an_adapter():
     assert set(agents.TOOLS) == {"claude-code", "codex", "cursor", "copilot", "windsurf", "cline", "kiro", "junie",
-                                 "antigravity", "gemini-cli", "aider"}
+                                 "antigravity", "opencode", "gemini-cli", "aider"}
     assert {name for name, tool in agents.TOOLS.items() if tool.adapter} == {"gemini-cli", "aider"}
 
 
@@ -134,15 +134,34 @@ def test_l11_a_declared_tool_without_its_adapter_is_a_gap(tmp_path):
     assert _l11(tmp_path, "codex, gemini-cli") == (doctor.OK, "")
 
 
-@pytest.mark.parametrize("where", ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "modules/billing/CLAUDE.md"])
-def test_l11_a_claude_file_without_the_import_is_a_gap_whatever_the_answer(tmp_path, where):
+@pytest.mark.parametrize(("where", "line", "astray"), [
+    ("CLAUDE.md", "@AGENTS.md", "@../AGENTS.md"),
+    ("CLAUDE.local.md", "@AGENTS.md", "@../AGENTS.md"),
+    (".claude/CLAUDE.md", "@../AGENTS.md", "@AGENTS.md"),
+    ("modules/billing/CLAUDE.md", "@AGENTS.md", "@../../AGENTS.md"),
+    ("modules/billing/.claude/CLAUDE.md", "@../AGENTS.md", "@AGENTS.md"),
+])
+def test_l11_a_claude_file_imports_the_agents_md_of_its_folder_by_a_path_read_from_the_file(
+        tmp_path, where, line, astray):
+    """D482: Claude Code reads an import's path from the folder of the file that holds it. So
+    .claude/CLAUDE.md needs @../AGENTS.md, and its @AGENTS.md leads to .claude/AGENTS.md."""
     path = tmp_path / where
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("# Notes\n\nUse tabs.\n", encoding="utf-8")
-    status, detail = _l11(tmp_path, "")
-    assert status == doctor.GAP and where in detail and "@AGENTS.md" in detail, detail
-    path.write_text("@AGENTS.md\n\nUse tabs.\n", encoding="utf-8")
-    assert _l11(tmp_path, "")[0] == doctor.OK
+    for text in ("# Notes\n\nUse tabs.\n", f"{astray}\n\nUse tabs.\n"):
+        path.write_text(text, encoding="utf-8")
+        status, detail = _l11(tmp_path, "")
+        assert status == doctor.GAP and where in detail and f"add the line {line} at its top" in detail, detail
+    path.write_text(f"{line}\n\nUse tabs.\n", encoding="utf-8")
+    assert _l11(tmp_path, "") == (doctor.OK, "")
+
+
+@pytest.mark.parametrize(("where", "link"), [("CLAUDE.md", "AGENTS.md"), (".claude/CLAUDE.md", "../AGENTS.md")])
+def test_l11_a_claude_file_that_is_a_link_to_agents_md_leads_there(tmp_path, where, link):
+    (tmp_path / "AGENTS.md").write_text("# Rules\n", encoding="utf-8")
+    path = tmp_path / where
+    path.parent.mkdir(exist_ok=True)
+    path.symlink_to(link)
+    assert _l11(tmp_path, "") == (doctor.OK, "")
 
 
 def test_l11_an_unknown_tool_and_a_stale_adapter_are_said_never_a_gap(tmp_path):

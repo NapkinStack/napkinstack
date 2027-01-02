@@ -102,7 +102,7 @@ adapter points to the source and holds nothing else.
   --agents <list>` gives it without the prompt.
 - The engine normalises it: lower case, trimmed, duplicates removed, kept in the order given.
 - Known names: `claude-code`, `codex`, `cursor`, `copilot`, `windsurf`, `cline`, `kiro`, `junie`,
-  `antigravity`, `gemini-cli`, `aider`. The engine holds this table once. For each tool it records whether the
+  `antigravity`, `gemini-cli`, `aider`; `opencode` since D482. The engine holds this table once. For each tool it records whether the
   tool reads `AGENTS.md` by default, which skills folder it reads, and its adapter if it needs one.
 - `nstack config agents "<list>"` changes it on a branch, as any setting. `nstack config agents
   ""` withdraws it.
@@ -130,6 +130,8 @@ leaves the answer, its adapter is removed by the same render, and `doctor` names
 - Whatever the answer, a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` at the root or in a
   module that holds no `@AGENTS.md` line is named, with the line to add. Its presence alone says
   Claude Code is used.
+  *Made precise on 2027-01-02 (D482):* the line is read as Claude Code reads it, from the folder of
+  the file: `@../AGENTS.md` in `.claude/CLAUDE.md`. A link to `AGENTS.md` leads there too.
 - An unknown declared tool is said once: no adapter is known for it. That line is information,
   not a gap.
 - An adapter left for a tool no longer declared is named.

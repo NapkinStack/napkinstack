@@ -42,9 +42,10 @@ Rules:
       without Contents: read — it is said, never counted
   L11 each agent tool's way in leads to AGENTS.md (ADR-0014): the adapter of a declared tool that
       needs one is there and names it; a CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md at the root
-      or in a module imports it with an @AGENTS.md line, whatever the answer; an answer that is no
-      comma-separated list is a gap. An unknown tool, or an
-      adapter left for a tool no longer declared, is said, never a gap
+      or in a module imports it with a line of its own, @AGENTS.md — @../AGENTS.md from .claude/,
+      the path being read from the file's folder —, or is a link to it, whatever the answer; an
+      answer that is no comma-separated list is a gap. An unknown tool, or an adapter left for a
+      tool no longer declared, is said, never a gap
   N1  information, never a gap (D91): a published version newer than the project's, read from
       the registry — the one place a project learns of it. Elsewhere, only `nstack update` asks
       it, whether the version it lays is published yet (D201)
@@ -611,6 +612,15 @@ def _left_behind(answers: dict) -> str | None:
 CLAUDE_FILES = ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md")  # where Claude Code reads its own
 
 
+def _imports(path: Path, source: Path) -> bool:
+    """Whether this file leads Claude Code to `source`: a link to it, or a line that imports it. The
+    path of an import is read from the folder of the file that holds it (D482)."""
+    if source.is_file() and path.samefile(source):
+        return True
+    said = re.findall(r"^\s*@(\S+)\s*$", path.read_text(encoding="utf-8", errors="replace"), re.M)
+    return any(os.path.normpath(path.parent / name) == os.path.normpath(source) for name in said)
+
+
 def _agent_tools(root: Path, answers: dict) -> tuple[str, str]:
     """L11 (ADR-0014): each way in leads to AGENTS.md — the adapter of a declared tool that needs one,
     and any file Claude Code reads first, whatever the answer: a CLAUDE.md is found, and AGENTS.md is
@@ -645,10 +655,13 @@ def _agent_tools(root: Path, answers: dict) -> tuple[str, str]:
     for folder in [root, *modules]:
         for name in CLAUDE_FILES:
             path = folder / name
-            if path.is_file() and not re.search(r"^\s*@(\./)?AGENTS\.md\s*$", path.read_text(encoding="utf-8", errors="replace"), re.M):
-                gaps.append(f"{path.relative_to(root).as_posix()} has no @AGENTS.md line: Claude Code reads it, "
-                            "and not the AGENTS.md beside it.\nAction: add the line @AGENTS.md at its top, and keep "
-                            "the rules in AGENTS.md.")
+            if path.is_file() and not _imports(path, folder / "AGENTS.md"):
+                line = "@../AGENTS.md" if path.parent != folder else "@AGENTS.md"
+                source = (folder / "AGENTS.md").relative_to(root).as_posix()
+                gaps.append(f"{path.relative_to(root).as_posix()} does not import {source}: Claude Code reads the "
+                            f"first, and not the second.\nAction: add the line {line} at its top, a path read from "
+                            "the file's own folder, in place of any other import of AGENTS.md; keep the rules in "
+                            f"{source}.")
     if gaps:
         return GAP, "\n".join(gaps + said)
     return OK, "Said: " + " ".join(said) if said else ""
